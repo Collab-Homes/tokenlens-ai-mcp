@@ -1,0 +1,11 @@
+.env*
+.dev.vars*
+*.pem
+*.key
+.mcpregistry*
+node_modules/
+.wrangler/
+*.log
+*wallet*.json
+*receipt*.json
+*proof*.json

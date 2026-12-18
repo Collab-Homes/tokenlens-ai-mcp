@@ -1,0 +1,70 @@
+# TokenLens AI · Base liquidity for agents
+
+How much does a token's quoted price change when a trade grows from **10 to 10,000 USDC**? TokenLens queries direct Uniswap v3 pools on Base, compares four trade sizes and returns structured data over MCP or HTTP.
+
+[Full WETH sample](https://tokenlens-ai.igor-3d2.workers.dev/samples/report.json) · [Agent guide](https://tokenlens-ai.igor-3d2.workers.dev/agents.md) · [Product catalog](https://tokenlens-ai.igor-3d2.workers.dev/products.json) · [OpenAPI](https://tokenlens-ai.igor-3d2.workers.dev/openapi.json)
+
+## Try it without a wallet
+
+At [Base block 72,173,586](https://basescan.org/block/72173586), the effective WETH price for 10,000 USDC was **0.60956% higher** than for 10 USDC in the selected pool. In the historical sample, divide `quotes[3].priceChangeVs10Bps` by 100 to convert 60.956 basis points to percent. A live request will use a different block.
+
+Run the price check with Node.js 22 or newer. It requires no dependencies, never signs a payment and only requests the terms for WETH.
+
+```sh
+git clone https://github.com/Collab-Homes/tokenlens-ai-mcp.git
+cd tokenlens-ai-mcp
+node examples/quote.mjs --sepolia
+node examples/quote.mjs
+```
+
+| MCP tool | Contents | Base USDC | Sepolia test USDC | Free sample |
+| --- | --- | ---: | ---: | --- |
+| `tokenlens_liquidity` | Four sizes, reverse quotes and price changes | 0.01 | 0.002 | [JSON](https://tokenlens-ai.igor-3d2.workers.dev/samples/liquidity.json) |
+| `tokenlens_verdict` | AI ranking of size sensitivity, quote gaps and pool coverage | 0.02 | 0.003 | [JSON](https://tokenlens-ai.igor-3d2.workers.dev/samples/verdict.json) |
+| `tokenlens_report` | Both analyses, fee tiers and block references | 0.05 | 0.004 | [JSON](https://tokenlens-ai.igor-3d2.workers.dev/samples/report.json) |
+
+Each price covers one report. Samples are separate historical observations. Both environments analyze Base mainnet markets. Only the payment network changes.
+
+## Connect an MCP client
+
+Add the [VS Code configuration](mcp.json) to your workspace's `.vscode/mcp.json` or configure a remote **Streamable HTTP** server using one of these endpoints.
+
+| Environment | URL | Payment network |
+| --- | --- | --- |
+| Test | `https://tokenlens-ai-sepolia.igor-3d2.workers.dev/mcp` | `eip155:84532` |
+| Production | `https://tokenlens-ai.igor-3d2.workers.dev/mcp` | `eip155:8453` |
+
+Use a server-side client. The endpoint accepts POST requests and rejects cross-origin browser calls. Each tool takes a single Base ERC-20 contract address. For example, request an unsigned quote with these `tools/call` parameters.
+
+```json
+{
+  "name": "tokenlens_report",
+  "arguments": { "token": "0x4200000000000000000000000000000000000006" }
+}
+```
+
+The first call returns `isError: true` with an x402 v2 offer in `structuredContent` when coverage is available. The [example client](examples/quote.mjs) checks the tool, resource URL, scheme, network, USDC contract and amount, then stops. A standard MCP client can inspect prices. Paid delivery requires an x402-capable client.
+
+## Use HTTP directly
+
+```sh
+curl -i 'https://tokenlens-ai.igor-3d2.workers.dev/v1/report?token=0x4200000000000000000000000000000000000006'
+```
+
+Expect HTTP 402 and a `PAYMENT-REQUIRED` header for a covered token. The other routes are `/v1/liquidity` and `/v1/verdict`. HTTP 404 indicates insufficient coverage for a valid token. HTTP 503 indicates temporary unavailability.
+
+## Payment controls
+
+> **Wallet safety** — A security warning was reported for the checkout domain. Review is pending. If your wallet warns you, stop. Never disable protection, approve unlimited spending or share a recovery phrase or private key. The examples above require no wallet.
+
+1. Before payment, verify the exact resource, USDC contract, network, recipient and amount against an independently approved policy. Require explicit approval and cap the cost to one request.
+2. An x402 client can send the signed authorization in `_meta["x402/payment"]` on the same tool call or in the HTTP `PAYMENT-SIGNATURE` header. Coinbase CDP facilitates settlement.
+3. Check the report and the receipt in `_meta["x402/payment-response"]` or `PAYMENT-RESPONSE`. If delivery is interrupted, retry the identical request with the original authorization within 24 hours. On an uncertain result or HTTP 409, check settlement before signing again.
+
+## What the report measures
+
+TokenLens compares direct USDC pools at 0.01%, 0.05%, 0.30% and 1% fees. It picks the best quoted output at 100 USDC and keeps that tier fixed at 10, 100, 1,000 and 10,000 USDC. Reverse quotes use unchanged pool state. The two-quote gap therefore differs from the cost of executing consecutive trades.
+
+AI ranks measured observations. The service renders figures from the quotes. Gas, token taxes, other exchanges and multi-hop routes are outside the analysis. These reports cannot establish fraud risk, sellability, future prices or guaranteed execution.
+
+This repository contains the remote server manifest, client configuration and integration examples. The hosted service runs separately.

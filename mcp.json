@@ -1,0 +1,8 @@
+{
+  "servers": {
+    "tokenlens-ai": {
+      "type": "http",
+      "url": "https://tokenlens-ai.igor-3d2.workers.dev/mcp"
+    }
+  }
+}
