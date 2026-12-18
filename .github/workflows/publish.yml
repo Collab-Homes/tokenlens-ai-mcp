@@ -1,0 +1,35 @@
+name: Publish TokenLens to the MCP Registry
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    if: github.repository == 'Collab-Homes/tokenlens-ai-mcp' && startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Check that the release matches the public manifest
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF_NAME" = "v$(jq -r .version server.json)"
+          test "$(jq -r .name server.json)" = "io.github.collab-homes/tokenlens-ai"
+          test "$(jq -r '.remotes[0].url' server.json)" = "https://tokenlens-ai.igor-3d2.workers.dev/mcp"
+      - name: Verify the pinned MCP publisher and publish with GitHub OIDC
+        run: |
+          set -euo pipefail
+          archive="$RUNNER_TEMP/mcp-publisher.tar.gz"
+          curl -fsSL --retry 3 "https://github.com/modelcontextprotocol/registry/releases/download/v1.8.37/mcp-publisher_linux_amd64.tar.gz" -o "$archive"
+          echo "b02fb3df0a3ae35a1ebcf66cf64f367890360ac7a143c8a2a597f541586be4e4  $archive" | sha256sum -c -
+          tar xzf "$archive" -C "$RUNNER_TEMP" mcp-publisher
+          "$RUNNER_TEMP/mcp-publisher" validate server.json
+          "$RUNNER_TEMP/mcp-publisher" login github-oidc
+          "$RUNNER_TEMP/mcp-publisher" publish
