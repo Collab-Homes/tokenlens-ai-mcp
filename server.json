@@ -1,6 +1,6 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
-  "name": "io.github.collab-homes/tokenlens-ai",
+  "name": "io.github.Collab-Homes/tokenlens-ai",
   "title": "TokenLens AI",
   "description": "Compare Base token liquidity and price impact with Uniswap v3 quotes and x402 USDC reports.",
   "repository": {
@@ -8,7 +8,7 @@
     "source": "github"
   },
   "websiteUrl": "https://tokenlens-ai.igor-3d2.workers.dev",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "remotes": [
     {
       "type": "streamable-http",

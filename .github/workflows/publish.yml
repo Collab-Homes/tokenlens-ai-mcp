@@ -21,7 +21,7 @@ jobs:
         run: |
           set -euo pipefail
           test "$GITHUB_REF_NAME" = "v$(jq -r .version server.json)"
-          test "$(jq -r .name server.json)" = "io.github.collab-homes/tokenlens-ai"
+          test "$(jq -r .name server.json)" = "io.github.Collab-Homes/tokenlens-ai"
           test "$(jq -r '.remotes[0].url' server.json)" = "https://tokenlens-ai.igor-3d2.workers.dev/mcp"
       - name: Verify the pinned MCP publisher and publish with GitHub OIDC
         run: |
