@@ -2,7 +2,7 @@
 
 How much does a token's quoted price change when a trade grows from **10 to 10,000 USDC**? TokenLens queries direct Uniswap v3 pools on Base, compares four trade sizes and returns structured data over MCP or HTTP.
 
-[Full WETH sample](https://tokenlens-ai.igor-3d2.workers.dev/samples/report.json) · [Agent guide](https://tokenlens-ai.igor-3d2.workers.dev/agents.md) · [Product catalog](https://tokenlens-ai.igor-3d2.workers.dev/products.json) · [OpenAPI](https://tokenlens-ai.igor-3d2.workers.dev/openapi.json)
+[Official MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.Collab-Homes%2Ftokenlens-ai/versions/latest) · [Full WETH sample](https://tokenlens-ai.igor-3d2.workers.dev/samples/report.json) · [Agent guide](https://tokenlens-ai.igor-3d2.workers.dev/agents.md) · [Product catalog](https://tokenlens-ai.igor-3d2.workers.dev/products.json) · [OpenAPI](https://tokenlens-ai.igor-3d2.workers.dev/openapi.json)
 
 ## Try it without a wallet
 
@@ -27,7 +27,7 @@ Each price covers one report. Samples are separate historical observations. Both
 
 ## Connect an MCP client
 
-Add the [VS Code configuration](mcp.json) to your workspace's `.vscode/mcp.json` or configure a remote **Streamable HTTP** server using one of these endpoints.
+Search for `io.github.Collab-Homes/tokenlens-ai` in the [MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers?search=TokenLens). Add the [VS Code configuration](mcp.json) to your workspace's `.vscode/mcp.json` or configure a remote **Streamable HTTP** server using one of these endpoints.
 
 | Environment | URL | Payment network |
 | --- | --- | --- |
