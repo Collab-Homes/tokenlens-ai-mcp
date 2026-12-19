@@ -1,0 +1,4 @@
+interface:
+  display_name: "TokenLens USDC Receipt"
+  short_description: "Check Base USDC receipts and preview x402 prices"
+  default_prompt: "Use $tokenlens-usdc-receipt to check the free historical sample and explain what the transfer proves without paying."

@@ -6,6 +6,20 @@ Verify a USDC transfer, check a Base wallet balance or turn public HTML into Mar
 
 ## Try a USDC receipt check
 
+**Run a free comparison in Node.js 22+** from a clone of this repository. The demo checks the [receipt skill](skills/tokenlens-usdc-receipt/SKILL.md) against its published digest, then compares two amounts with one historical transfer. It uses no wallet, signing code or API key.
+
+```sh
+node examples/receipt-demo.mjs
+```
+
+Expect a match at 1,000 atomic units and a mismatch at 1,001. Both checks run locally on the same public sample. Add `--sepolia` for the separate test fixture. A live Base comparison costs **0.005 USDC**, including a mismatch.
+
+Agents can discover the [skill index](https://tokenlens-ai.igor-3d2.workers.dev/.well-known/agent-skills/index.json) and [API catalog](https://tokenlens-ai.igor-3d2.workers.dev/.well-known/api-catalog) directly from the host. With the Vercel Skills CLI, preview available skills without installing them.
+
+```sh
+npx skills add https://tokenlens-ai.igor-3d2.workers.dev --list
+```
+
 Start with the [free finalized transfer sample](https://tokenlens-ai.igor-3d2.workers.dev/samples/receipt.json). The request below asks for the price of listing eligible transfers in a public Base transaction. To compare a transfer with an invoice, add both `to` and `units`, where `"5000"` means 0.005 USDC.
 
 ```json
