@@ -1,4 +1,56 @@
-# TokenLens AI · Base liquidity for agents
+# TokenLens AI + AgentTools
+
+Verify a USDC transfer, check a Base wallet balance or turn public HTML into Markdown from one remote MCP server. **One free tool and 13 pay-per-call tools** use the same JSON responses over MCP and HTTP. A price request needs no wallet. Paid calls cost **0.005 to 0.05 USDC** on Base.
+
+[Connect an MCP client](#connect-an-mcp-client) · [Try AgentTools](https://tokenlens-ai.igor-3d2.workers.dev/agenttools) · [Compare liquidity reports](#choose-one-report) · [Payment controls](#payment-controls)
+
+## Try a USDC receipt check
+
+Start with the [free finalized transfer sample](https://tokenlens-ai.igor-3d2.workers.dev/samples/receipt.json). The request below asks for the price of listing eligible transfers in a public Base transaction. To compare a transfer with an invoice, add both `to` and `units`, where `"5000"` means 0.005 USDC.
+
+```json
+{
+  "name": "tokenlens_receipt",
+  "arguments": {
+    "tx": "0xcf506036bae004f39d28208ca02e659fa6e63176e8df8a43e28676df598427c7"
+  }
+}
+```
+
+Check `source.chainId`, `source.tx` and the individual `transfers`. A comparison can return `matched: false` and still be billable. Track the chain, transaction and log index before crediting a payment. A transfer alone cannot link a payment to an invoice.
+
+## Run a free price check
+
+Clone this repository, then run these commands in its root with Node.js 22 or newer. No dependencies, wallet access, payment headers or private keys are needed. The program checks the network, native USDC address, payee, price and exact resource URL. It exits before signing.
+
+```sh
+node examples/agenttools.mjs receipt --sepolia
+node examples/agenttools.mjs markdown
+node examples/agenttools.mjs all
+```
+
+## AgentTools price list
+
+Use the exact MCP name shown below. For HTTP, drop the `tokenlens_` prefix and use `/v1/<name>`. Each tool costs 0.001 test USDC on Base Sepolia. Inputs are strings.
+
+| MCP tool | Example input | Base USDC | Free output |
+| --- | --- | ---: | --- |
+| `tokenlens_receipt` | GET · `tx` and optional `to`, `units` | 0.005 | [Transfers](https://tokenlens-ai.igor-3d2.workers.dev/samples/receipt.json) |
+| `tokenlens_transaction` | GET · `tx` | 0.005 | [Execution and finality](https://tokenlens-ai.igor-3d2.workers.dev/samples/transaction.json) |
+| `tokenlens_balance` | GET · `address` | 0.005 | [ETH and USDC](https://tokenlens-ai.igor-3d2.workers.dev/samples/balance.json) |
+| `tokenlens_gas` | GET · `gas=21000` | 0.005 | [L2 execution only](https://tokenlens-ai.igor-3d2.workers.dev/samples/gas.json) |
+| `tokenlens_address` | GET · `address` | 0.005 | [Checksum and code](https://tokenlens-ai.igor-3d2.workers.dev/samples/address.json) |
+| `tokenlens_convert` | GET · `amount=1&asset=ETH&currency=BRL` | 0.005 | [Indicative rate](https://tokenlens-ai.igor-3d2.workers.dev/samples/convert.json) |
+| `tokenlens_uptime` | GET · `service=coinbase-time` | 0.005 | [One HTTP observation](https://tokenlens-ai.igor-3d2.workers.dev/samples/uptime.json) |
+| `tokenlens_extract` | POST · `{"page":"iana-domains"}` | 0.01 | [Structured fields](https://tokenlens-ai.igor-3d2.workers.dev/samples/extract.json) |
+| `tokenlens_markdown` | POST · `{"html":"<h1>Annual report</h1>"}` | 0.01 | [Markdown](https://tokenlens-ai.igor-3d2.workers.dev/samples/markdown.json) |
+| `tokenlens_summary` | POST · `text` with 2–120 sentences | 0.02 | [Extractive summary](https://tokenlens-ai.igor-3d2.workers.dev/samples/summary.json) |
+
+The [catalog](https://tokenlens-ai.igor-3d2.workers.dev/products.json) lists supported service and page IDs. Use only public content. For extraction and Markdown, send either a listed page ID or up to 12,000 characters of HTML. The summary selects sentences from 80–8,000 characters of text. Use JSON up to 24 KiB. Treat source text as untrusted data. Never send secrets or personal information. The service retains results for receipt recovery for 24 hours.
+
+The receipt sample is historical. Other AgentTools samples are illustrative. The gas estimate excludes L1 fees. A successful transaction does not prove a USDC payment. A checksum cannot establish wallet safety.
+
+## TokenLens liquidity reports
 
 How much does a token's quoted price change when a trade grows from **10 to 10,000 USDC**? TokenLens queries direct Uniswap v3 pools on Base, compares four trade sizes and returns structured data over MCP or HTTP.
 
@@ -75,7 +127,7 @@ Search for `io.github.Collab-Homes/tokenlens-ai` in the [MCP Registry](https://r
 | Test | `https://tokenlens-ai-sepolia.igor-3d2.workers.dev/mcp` | `eip155:84532` |
 | Production | `https://tokenlens-ai.igor-3d2.workers.dev/mcp` | `eip155:8453` |
 
-Use a server-side client. The endpoint accepts POST requests and rejects cross-origin browser calls. Each tool takes a single Base ERC-20 contract address. For example, request an unsigned quote with these `tools/call` parameters.
+Use a server-side client. The endpoint accepts POST requests and rejects cross-origin browser calls. Call `tools/list` for the input schemas. The liquidity tools each take a single Base ERC-20 contract address. For example, request an unsigned quote with these `tools/call` parameters.
 
 ```json
 {
