@@ -6,13 +6,23 @@ Verify a USDC transfer, check a Base wallet balance or turn public HTML into Mar
 
 ## Try a USDC receipt check
 
+**Did the right address receive the exact amount?** [Inspect a finalized Base transfer](https://tokenlens-ai.igor-3d2.workers.dev/samples/receipt.json) and compare the recipient and raw units in the same log. The sample is public. A live comparison costs **0.005 USDC** even when the amount does not match.
+
+To see the price without installing a client, run this unsigned request with plain curl. Expect HTTP 402 and a `payment-required` header. Stop here for a free preview.
+
+```sh
+curl -i 'https://tokenlens-ai.igor-3d2.workers.dev/v1/receipt?tx=0xcf506036bae004f39d28208ca02e659fa6e63176e8df8a43e28676df598427c7'
+```
+
+[Experimentar em português](https://tokenlens-ai.igor-3d2.workers.dev/agenttools/receipt) · [All 13 paid routes](https://tokenlens-ai.igor-3d2.workers.dev/.well-known/x402) · [OpenAPI with prices](https://tokenlens-ai.igor-3d2.workers.dev/openapi.json)
+
 **Run a free comparison in Node.js 22+** from a clone of this repository. The demo checks the [receipt skill](skills/tokenlens-usdc-receipt/SKILL.md) against its published digest, then compares two amounts with one historical transfer. It uses no wallet, signing code or API key.
 
 ```sh
 node examples/receipt-demo.mjs
 ```
 
-Expect a match at 1,000 atomic units and a mismatch at 1,001. Both checks run locally on the same public sample. Add `--sepolia` for the separate test fixture. A live Base comparison costs **0.005 USDC**, including a mismatch.
+Expect a match at 1,000 atomic units and a mismatch at 1,001. Both checks run locally on the same public sample. Add `--sepolia` for the separate test fixture.
 
 Agents can discover the [skill index](https://tokenlens-ai.igor-3d2.workers.dev/.well-known/agent-skills/index.json) and [API catalog](https://tokenlens-ai.igor-3d2.workers.dev/.well-known/api-catalog) directly from the host. With the Vercel Skills CLI, preview available skills without installing them.
 
