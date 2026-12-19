@@ -4,9 +4,30 @@ How much does a token's quoted price change when a trade grows from **10 to 10,0
 
 [Official MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.Collab-Homes%2Ftokenlens-ai/versions/latest) · [Full WETH sample](https://tokenlens-ai.igor-3d2.workers.dev/samples/report.json) · [Agent guide](https://tokenlens-ai.igor-3d2.workers.dev/agents.md) · [Product catalog](https://tokenlens-ai.igor-3d2.workers.dev/products.json) · [OpenAPI](https://tokenlens-ai.igor-3d2.workers.dev/openapi.json)
 
+## Choose one tool
+
+See the [three tools and their status on Glama](https://glama.ai/mcp/connectors/io.github.Collab-Homes/tokenlens-ai). Choose the smallest report that answers the agent's question.
+
+| Agent question | Request | Fields to read |
+| --- | --- | --- |
+| How much WETH would 1,000 USDC buy in this pool? | `tokenlens_liquidity` | Match `quotes[].usdcIn` and divide `tokenOutRaw` by `10 ** source.decimals`. |
+| Which measured issue should I investigate first? | `tokenlens_verdict` | Read `ai.priority`, `ai.summary` and `assessment`. This response omits the quote rows. |
+| Can I check the pool choice and the AI assessment at the same block? | `tokenlens_report` | Read `tiers`, `quotes`, `assessment`, `ai` and `source.blockHash`. Skip the two smaller calls. |
+
+Both smaller reports together cost 0.03 USDC on Base and may use different blocks. Choose the 0.05 USDC report when the shared block or fee-tier comparison matters. Buying all three would cost 0.08 USDC and repeat work.
+
 ## Try it without a wallet
 
 At [Base block 72,173,586](https://basescan.org/block/72173586), the effective WETH price for 10,000 USDC was **0.60956% higher** than for 10 USDC in the selected pool. In the historical sample, divide `quotes[3].priceChangeVs10Bps` by 100 to convert 60.956 basis points to percent. A live request will use a different block.
+
+| Input USDC | Effective price change vs. 10 USDC | Independent reverse quote in USDC |
+| ---: | ---: | ---: |
+| 10 | 0.00000% | 9.997907 |
+| 100 | +0.00417% | 99.970722 |
+| 1,000 | +0.04592% | 998.895139 |
+| 10,000 | +0.60956% | 9,880.090029 |
+
+The [sample JSON](https://tokenlens-ai.igor-3d2.workers.dev/samples/report.json) records each reverse quote against unchanged reserves. These historical simulations do not execute swaps.
 
 Run the price check with Node.js 22 or newer. It requires no dependencies, never signs a payment and only requests the terms for WETH.
 
