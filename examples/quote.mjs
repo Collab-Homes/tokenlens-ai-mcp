@@ -43,13 +43,23 @@ async function rpc(method, params = {}) {
 
 const server = await rpc('initialize', {
   protocolVersion: '2025-11-25',
-  clientInfo: { name: 'tokenlens-quote', version: '1.0.0' },
+  clientInfo: { name: 'tokenlens-quote', version: '1.1.0' },
   capabilities: {}
 })
 assert.equal(server.protocolVersion, '2025-11-25')
 headers['mcp-protocol-version'] = server.protocolVersion
 await rpc('notifications/initialized')
 const { tools } = await rpc('tools/list')
+const coverage = tools.find(tool => tool.name === 'tokenlens_coverage')
+assert.equal(coverage?.annotations?.readOnlyHint, true)
+const check = await rpc('tools/call', { name: coverage.name, arguments: { token } })
+assert.ok(!check.isError && check.structuredContent, 'Coverage unavailable. Retry later.')
+assert.equal(check.structuredContent.chainId, 8453)
+assert.equal(check.structuredContent.token, token)
+assert.equal(check._meta?.['x402/payment-response'], undefined)
+assert.equal(check.structuredContent.covered, true, 'No complete snapshot. Skipping paid tools.')
+console.log('Free WETH coverage confirmed at Base block', check.structuredContent.block)
+
 for (const [key, units] of Object.entries(prices)) {
   const name = 'tokenlens_' + key
   assert.ok(tools.some(tool => tool.name === name), 'Missing tool ' + name)

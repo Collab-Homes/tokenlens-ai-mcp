@@ -4,9 +4,29 @@ How much does a token's quoted price change when a trade grows from **10 to 10,0
 
 [Official MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.Collab-Homes%2Ftokenlens-ai/versions/latest) · [Full WETH sample](https://tokenlens-ai.igor-3d2.workers.dev/samples/report.json) · [Agent guide](https://tokenlens-ai.igor-3d2.workers.dev/agents.md) · [Product catalog](https://tokenlens-ai.igor-3d2.workers.dev/products.json) · [OpenAPI](https://tokenlens-ai.igor-3d2.workers.dev/openapi.json)
 
-## Choose one tool
+## Check coverage for free
 
-See the [three tools and their status on Glama](https://glama.ai/mcp/connectors/io.github.Collab-Homes/tokenlens-ai). Choose the smallest report that answers the agent's question.
+Try the [live WETH coverage check](https://tokenlens-ai.igor-3d2.workers.dev/v1/coverage?token=0x4200000000000000000000000000000000000006) or call `tokenlens_coverage` with these MCP parameters. Both work without a wallet, signature or API key.
+
+```json
+{
+  "name": "tokenlens_coverage",
+  "arguments": { "token": "0x4200000000000000000000000000000000000006" }
+}
+```
+
+| Result | What an agent should do |
+| --- | --- |
+| `covered: true` | Two-way quotes were available at all four sizes at the returned Base block. Choose a report only if you need more data. |
+| `covered: false` | Read `reason` and skip the paid calls. |
+| HTTP 400 | Check the contract address and remove payment headers. The zero address and USDC are excluded. |
+| HTTP 429 or 503 | Coverage is unknown. Wait and retry the free check. |
+
+HTTP clients can use `GET /v1/coverage?token=<address>`. Both coverage outcomes return HTTP 200. Coverage can change between blocks and does not establish safety or sellability.
+
+## Choose one report
+
+See the [tool list and status on Glama](https://glama.ai/mcp/connectors/io.github.Collab-Homes/tokenlens-ai). Choose the smallest report that answers the agent's question.
 
 | Agent question | Request | Fields to read |
 | --- | --- | --- |
@@ -29,7 +49,7 @@ At [Base block 72,173,586](https://basescan.org/block/72173586), the effective W
 
 The [sample JSON](https://tokenlens-ai.igor-3d2.workers.dev/samples/report.json) records each reverse quote against unchanged reserves. These historical simulations do not execute swaps.
 
-Run the price check with Node.js 22 or newer. It requires no dependencies, never signs a payment and only requests the terms for WETH.
+Run the free WETH coverage check and inspect the three offers with Node.js 22 or newer. The example requires no dependencies and never signs a payment.
 
 ```sh
 git clone https://github.com/Collab-Homes/tokenlens-ai-mcp.git
@@ -64,7 +84,7 @@ Use a server-side client. The endpoint accepts POST requests and rejects cross-o
 }
 ```
 
-The first call returns `isError: true` with an x402 v2 offer in `structuredContent` when coverage is available. The [example client](examples/quote.mjs) checks the tool, resource URL, scheme, network, USDC contract and amount, then stops. A standard MCP client can inspect prices. Paid delivery requires an x402-capable client.
+For paid tools, an unsigned call returns `isError: true` with an x402 v2 offer in `structuredContent` when coverage is available. The [example client](examples/quote.mjs) checks the tool, resource URL, scheme, network, USDC contract and amount, then stops. A standard MCP client can inspect prices. Paid delivery requires an x402-capable client.
 
 ## Use HTTP directly
 
