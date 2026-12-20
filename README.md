@@ -4,6 +4,17 @@ Verify a USDC transfer, check a Base wallet balance or turn public HTML into Mar
 
 [Connect an MCP client](#connect-an-mcp-client) · [Try AgentTools](https://tokenlens-ai.igor-3d2.workers.dev/agenttools) · [Compare liquidity reports](#choose-one-report) · [Payment controls](#payment-controls)
 
+## Choose a first call
+
+| Your agent needs to answer | Start with | Price on Base |
+| --- | --- | ---: |
+| Did this USDC transfer reach the right recipient for the expected amount? | [Compare a transfer](#try-a-usdc-receipt-check) | 0.005 USDC |
+| Did a transaction execute successfully and reach finality? | [Inspect a transaction result](https://tokenlens-ai.igor-3d2.workers.dev/samples/transaction.json) | 0.005 USDC |
+| How do quotes change with order size? | [Check token coverage](#check-coverage-for-free), then request liquidity if covered | Free coverage, 0.01 USDC for liquidity |
+| Can I turn public HTML into readable Markdown? | [Inspect the Markdown output](https://tokenlens-ai.igor-3d2.workers.dev/samples/markdown.json) | 0.01 USDC |
+
+**Independent payment check.** [PayAPI Market verified the USDC receipt route](https://payapi.market/api/tokenlens-ai-base-usdc-transfer-receipt) with a [0.005 USDC payment on Base](https://basescan.org/tx/0x2a5b36874efbf5aaeb0e0e0cd14c0f9de0906338574254dfb585daee5a6e9a0e). This check covers the receipt route only. Browse the [HTTP directory](https://agent-tools.cloud/services/tokenlens-ai-igor-3d2-workers-dev-sub4361) or the [remote MCP server](https://agent-tools.cloud/mcp/servers/tokenlens-ai-agenttools).
+
 ## Try a USDC receipt check
 
 **Did the right address receive the exact amount?** [Inspect a finalized Base transfer](https://tokenlens-ai.igor-3d2.workers.dev/samples/receipt.json) and compare the recipient and raw units in the same log. The sample is public. A live comparison costs **0.005 USDC** even when the amount does not match.
