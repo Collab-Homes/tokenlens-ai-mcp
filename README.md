@@ -4,6 +4,22 @@ Verify a USDC transfer, check a Base wallet balance or turn public HTML into Mar
 
 [Connect an MCP client](#connect-an-mcp-client) · [Try AgentTools](https://tokenlens-ai.igor-3d2.workers.dev/agenttools) · [Compare liquidity reports](#choose-one-report) · [Payment controls](#payment-controls)
 
+## Track liquidity on Base
+
+**Which tokens on your watchlist are worth a closer look?** [Token Verdict AI](https://payapi.market/api/tokenlens-ai-token-verdict-ai) ranks the effect of order size, the gap between forward and reverse quotes, and fee tier coverage. A fresh assessment costs **0.02 USDC per covered token**. [Inspect a historical WETH verdict](https://tokenlens-ai.igor-3d2.workers.dev/samples/verdict.json) or [read the agent instructions](skills/tokenlens-watchlist/SKILL.md).
+
+From a clone of this repository, run this free preview with Node.js 22 or newer. It checks WETH and cbBTC by default. Supply your own public Base contract addresses as arguments to replace the defaults.
+
+```sh
+node examples/watchlist.mjs
+```
+
+If both qualify, two separate reports would cost 0.04 USDC. The preview spends zero, removes duplicates and prints a JSON subtotal for valid offers only. It never signs or buys. Check [wallet safety](#payment-controls) before any purchase.
+
+**Prompt for a daily review**
+
+> Check coverage on my Base watchlist. Show the cost of refreshing each verdict and stop before payment. If I provided two saved reports for a token, show how its price sensitivity changed in basis points and whether the selected fee tier changed. Include both block numbers.
+
 ## Choose a first call
 
 | Your agent needs to answer | Start with | Price on Base |
