@@ -12,8 +12,26 @@ Verify a USDC transfer, check a Base wallet balance or turn public HTML into Mar
 | Did a transaction execute successfully and reach finality? | [Inspect a transaction result](https://tokenlens-ai.igor-3d2.workers.dev/samples/transaction.json) | 0.005 USDC |
 | How do quotes change with order size? | [Check token coverage](#check-coverage-for-free), then request liquidity if covered | Free coverage, 0.01 USDC for liquidity |
 | Can I turn public HTML into readable Markdown? | [Inspect the Markdown output](https://tokenlens-ai.igor-3d2.workers.dev/samples/markdown.json) | 0.01 USDC |
+| Which sentences summarize this public document? | [See the original sentences selected by the model](https://tokenlens-ai.igor-3d2.workers.dev/samples/summary.json) | 0.02 USDC |
 
 **Independent payment check.** [PayAPI Market verified the USDC receipt route](https://payapi.market/api/tokenlens-ai-base-usdc-transfer-receipt) with a [0.005 USDC payment on Base](https://basescan.org/tx/0x2a5b36874efbf5aaeb0e0e0cd14c0f9de0906338574254dfb585daee5a6e9a0e). This check covers the receipt route only. Browse the [HTTP directory](https://agent-tools.cloud/services/tokenlens-ai-igor-3d2-workers-dev-sub4361) or the [remote MCP server](https://agent-tools.cloud/mcp/servers/tokenlens-ai-agenttools).
+
+## Find a tool in Coinbase Bazaar
+
+Which tools can your agent discover before connecting a wallet? The [discovery example](examples/bazaar.mjs) compares the [Coinbase merchant catalog](https://api.cdp.coinbase.com/platform/v2/x402/discovery/merchant?payTo=0xEA3BA7d56E3B7e58B399C92f4B4521023EA60067&limit=100&offset=0) with the [TokenLens price list](https://tokenlens-ai.igor-3d2.workers.dev/products.json). It prints matching Base routes, MCP names and USDC prices without calling a paid endpoint. Run it from a clone of this repository with Node.js 22 or newer.
+
+```sh
+node examples/bazaar.mjs
+```
+
+For example, `POST /v1/markdown` maps to `tokenlens_markdown` over MCP. [HTML to Markdown](https://payapi.market/api/tokenlens-ai-html-to-markdown) accepts public HTML. [AI document digest](https://payapi.market/api/tokenlens-ai-ai-document-digest) takes plain text and returns selected sentences. Each is a separate purchase. Preview both prices with these unsigned requests.
+
+```sh
+node examples/agenttools.mjs markdown
+node examples/agenttools.mjs summary
+```
+
+Always check a fresh quote for your actual input before authorizing payment.
 
 ## Try a USDC receipt check
 
