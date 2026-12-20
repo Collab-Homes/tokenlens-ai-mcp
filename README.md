@@ -1,8 +1,8 @@
 # TokenLens AI + AgentTools
 
-Verify a USDC transfer, check a Base wallet balance or turn public HTML into Markdown from one remote MCP server. **One free tool and 13 pay-per-call tools** use the same JSON responses over MCP and HTTP. A price request needs no wallet. Paid calls cost **0.005 to 0.05 USDC** on Base.
+Verify a USDC transfer, check a Base wallet balance or turn public HTML into Markdown from one remote MCP server. **One free tool and 22 pay-per-call tools** use the same JSON responses over MCP and HTTP. A price request needs no wallet. Paid calls cost **0.005 to 0.05 USDC** on Base.
 
-[Connect an MCP client](#connect-an-mcp-client) · [Try AgentTools](https://tokenlens-ai.igor-3d2.workers.dev/agenttools) · [Compare liquidity reports](#choose-one-report) · [Payment controls](#payment-controls)
+[Test x402 checkout](#test-x402-checkout) · [Connect an MCP client](#connect-an-mcp-client) · [Try AgentTools](https://tokenlens-ai.igor-3d2.workers.dev/agenttools) · [Compare liquidity reports](#choose-one-report) · [Payment controls](#payment-controls)
 
 ## Track liquidity on Base
 
@@ -59,7 +59,7 @@ To see the price without installing a client, run this unsigned request with pla
 curl -i 'https://tokenlens-ai.igor-3d2.workers.dev/v1/receipt?tx=0xcf506036bae004f39d28208ca02e659fa6e63176e8df8a43e28676df598427c7'
 ```
 
-[Experimentar em português](https://tokenlens-ai.igor-3d2.workers.dev/agenttools/receipt) · [All 13 paid routes](https://tokenlens-ai.igor-3d2.workers.dev/.well-known/x402) · [OpenAPI with prices](https://tokenlens-ai.igor-3d2.workers.dev/openapi.json)
+[Experimentar em português](https://tokenlens-ai.igor-3d2.workers.dev/agenttools/receipt) · [All 22 paid routes](https://tokenlens-ai.igor-3d2.workers.dev/.well-known/x402) · [OpenAPI with prices](https://tokenlens-ai.igor-3d2.workers.dev/openapi.json)
 
 **Run a free comparison in Node.js 22+** from a clone of this repository. The demo checks the [receipt skill](skills/tokenlens-usdc-receipt/SKILL.md) against its published digest, then compares two amounts with one historical transfer. It uses no wallet, signing code or API key.
 
@@ -98,12 +98,36 @@ node examples/agenttools.mjs markdown
 node examples/agenttools.mjs all
 ```
 
+## Test x402 checkout
+
+Need to check whether a client can settle a payment and read a receipt? Start with the free [example response](https://tokenlens-ai.igor-3d2.workers.dev/samples/payment.json). From a clone, preview the terms with Node.js 22 or newer.
+
+```sh
+node examples/agenttools.mjs payment --sepolia
+node examples/agenttools.mjs payment
+```
+
+Both commands stop at HTTP 402. For the nine tools below with empty input, send a GET without a query string or call the MCP tool with an empty object. Each paid call costs **0.005 USDC on Base** or **0.001 test USDC on Base Sepolia**. Read the [payment controls](#payment-controls) before signing.
+
+- Use [payment](https://tokenlens-ai.igor-3d2.workers.dev/agenttools#payment) for a new diagnostic purchase. Compare `result.transaction` with the transaction in the x402 settlement receipt. To investigate an existing transfer, use `tokenlens_receipt`.
+- Use [quote](https://tokenlens-ai.igor-3d2.workers.dev/agenttools#quote) for a paid snapshot of all prices in atomic units with the payee. The [public catalog](https://tokenlens-ai.igor-3d2.workers.dev/products.json) and individual unsigned quotes are free.
+- Replaying an identical signed request returns the same result within 24 hours, including time, UUID and random values. Never use these values as secrets. The IP tool returns the connection seen by Cloudflare, which may belong to a proxy. Its response is also retained for recovery.
+
 ## AgentTools price list
 
 Use the exact MCP name shown below. For HTTP, drop the `tokenlens_` prefix and use `/v1/<name>`. Each tool costs 0.001 test USDC on Base Sepolia. Inputs are strings.
 
 | MCP tool | Example input | Base USDC | Free output |
 | --- | --- | ---: | --- |
+| `tokenlens_ping` | GET · `{}` | 0.005 | [Paid checkout probe](https://tokenlens-ai.igor-3d2.workers.dev/samples/ping.json) |
+| `tokenlens_payment` | GET · `{}` | 0.005 | [Receipt for this purchase](https://tokenlens-ai.igor-3d2.workers.dev/samples/payment.json) |
+| `tokenlens_quote` | GET · `{}` | 0.005 | [All route prices and payee](https://tokenlens-ai.igor-3d2.workers.dev/samples/quote.json) |
+| `tokenlens_status` | GET · `{}` | 0.005 | [Service and facilitator configuration](https://tokenlens-ai.igor-3d2.workers.dev/samples/status.json) |
+| `tokenlens_time` | GET · `{}` | 0.005 | [UTC clock](https://tokenlens-ai.igor-3d2.workers.dev/samples/time.json) |
+| `tokenlens_uuid` | GET · `{}` | 0.005 | [UUID v4](https://tokenlens-ai.igor-3d2.workers.dev/samples/uuid.json) |
+| `tokenlens_random` | GET · `{}` | 0.005 | [Unsigned integer and hex bytes](https://tokenlens-ai.igor-3d2.workers.dev/samples/random.json) |
+| `tokenlens_ip` | GET · `{}` | 0.005 | [Connecting IP and version](https://tokenlens-ai.igor-3d2.workers.dev/samples/ip.json) |
+| `tokenlens_network` | GET · `{}` | 0.005 | [USDC contract and latest RPC height](https://tokenlens-ai.igor-3d2.workers.dev/samples/network.json) |
 | `tokenlens_receipt` | GET · `tx` and optional `to`, `units` | 0.005 | [Transfers](https://tokenlens-ai.igor-3d2.workers.dev/samples/receipt.json) |
 | `tokenlens_transaction` | GET · `tx` | 0.005 | [Execution and finality](https://tokenlens-ai.igor-3d2.workers.dev/samples/transaction.json) |
 | `tokenlens_balance` | GET · `address` | 0.005 | [ETH and USDC](https://tokenlens-ai.igor-3d2.workers.dev/samples/balance.json) |

@@ -2,13 +2,13 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.Collab-Homes/tokenlens-ai",
   "title": "TokenLens AI + AgentTools",
-  "description": "Base liquidity, USDC receipts, gas, balances, HTML to Markdown and AI summaries via x402.",
+  "description": "Base liquidity, USDC receipts, x402 diagnostics, time, UUIDs, balances and text tools.",
   "repository": {
     "url": "https://github.com/Collab-Homes/tokenlens-ai-mcp",
     "source": "github"
   },
   "websiteUrl": "https://tokenlens-ai.igor-3d2.workers.dev",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "remotes": [
     {
       "type": "streamable-http",

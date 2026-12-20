@@ -19,6 +19,7 @@ const tx = test
 const address = '0x4200000000000000000000000000000000000006'
 const text = 'The warehouse tested a new schedule for four weeks. Average preparation time fell from 18 to 14 minutes. The team plans a second trial.'
 const examples = {
+  ping: {}, payment: {}, quote: {}, status: {}, time: {}, uuid: {}, random: {}, ip: {}, network: {},
   receipt: { tx }, transaction: { tx }, balance: { address }, gas: { gas: '21000' },
   address: { address }, convert: { amount: '1', asset: 'ETH', currency: 'BRL' },
   uptime: { service: 'coinbase-time' }, extract: { page: 'iana-domains' },
@@ -31,7 +32,7 @@ for (const [key, input] of Object.entries(examples)) {
   if (key !== pick && pick !== 'all') continue
   const post = ['extract', 'markdown', 'summary'].includes(key)
   const units = test ? 1000 : key === 'summary' ? 20000 : post ? 10000 : 5000
-  const url = base + '/v1/' + key + (post ? '' : '?' + new URLSearchParams(input))
+  const url = base + '/v1/' + key + (post || !Object.keys(input).length ? '' : '?' + new URLSearchParams(input))
   const r = await fetch(url, {
     method: post ? 'POST' : 'GET',
     redirect: 'error',
