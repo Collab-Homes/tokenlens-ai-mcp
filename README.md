@@ -16,6 +16,17 @@ node examples/watchlist.mjs
 
 If both qualify, two separate reports would cost 0.04 USDC. The preview spends zero, removes duplicates and prints a JSON subtotal for valid offers only. It never signs or buys. Check [wallet safety](#payment-controls) before any purchase.
 
+### Compare two snapshots for free
+
+See what changed between two Base blocks. Run the first command to compare two historical WETH samples, or the second with two saved Token Verdict AI or Full Token Report JSON responses. Saved files stay on your machine. Neither command makes a purchase.
+
+```sh
+node examples/compare.mjs
+node examples/compare.mjs yesterday.json today.json
+```
+
+The output reports the later value minus the earlier one in basis points. A positive `maxTwoQuoteGap` means the widest gap grew. If `feeTierChanged` is true, the snapshots use different pools. Check both block numbers before treating a difference as a trend. The example checks the input format and does not authenticate the files.
+
 **Prompt for a daily review**
 
 > Check coverage on my Base watchlist. Show the cost of refreshing each verdict and stop before payment. If I provided two saved reports for a token, show how its price sensitivity changed in basis points and whether the selected fee tier changed. Include both block numbers.
