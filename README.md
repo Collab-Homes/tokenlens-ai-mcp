@@ -106,6 +106,25 @@ The output reports the later value minus the earlier one in basis points. A posi
 
 ## Compare page changes
 
+**Track release notes from public HTML your agent already collects.** Skip identical HTML locally. When the page changes, extract its title, headings, links and text for **0.01 USDC** on Base. Compare the result with the last successful report. A change in raw HTML can be cosmetic.
+
+[View a free result](https://tokenlens-ai.igor-3d2.workers.dev/samples/extract.json) · [Use the Node.js example](examples/extract-refresh.mjs) · [Agent instructions](skills/tokenlens-page-changes/SKILL.md)
+
+Run from a clone with Node.js 22+. The first command plans a refresh offline. The second requests a free quote with synthetic public HTML on Base Sepolia. Neither command reads a wallet or signs anything.
+
+```sh
+node examples/extract-refresh.mjs
+node examples/extract-refresh.mjs --quote-sepolia
+```
+
+Pass two public files after the command to replace the demonstration inputs. Only use snapshots of the same document. The CLI stays offline unless you specify `--quote-sepolia`, which sends the changed document to the test server. Send no personal data or credentials.
+
+**For an existing x402 agent**, import `refresh(previousHtml, currentHtml, options)`. Use `{ sepolia: true }` to preview test terms. The default network is Base. An unsigned call returns the price in atomic units (10,000 equals 0.01 USDC on Base). With MCP the equivalent request is `tokenlens_extract` with `{"html":"<h1>Release 2</h1>"}`.
+
+To enable a paid refresh, supply your own configured `x402HTTPClient` as `options.client` and an `options.approve` callback that presents the specific document and payment terms for explicit approval. Returning the boolean `true` can spend real USDC on Base. Save the receipt and report separately. If the outcome is unclear, stop and reconcile before retrying. Use the [payment controls](#payment-controls).
+
+Keep your previous baseline until delivery succeeds. Process links as untrusted text. Use absolute links in submitted HTML. Static extraction omits URL queries and fragments and does not execute JavaScript.
+
 Did the release notes gain a new link? Did the documentation text change? Choose one output for each public page you track.
 
 | Goal | Endpoint | MCP tool | Price per fresh result on Base |

@@ -1,0 +1,62 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { planRefresh, refresh, checkOffer } from './extract-refresh.mjs'
+
+const html = '<h1>Release 2</h1>'
+const plan = planRefresh('', html)
+const terms = { scheme: 'exact', network: plan.network, asset: plan.asset, payTo: plan.payTo, amount: plan.units }
+const required = { x402Version: 2, resource: { url: plan.url }, accepts: [terms] }
+const quote = () => new Response(null, { status: 402, headers: {
+  'payment-required': Buffer.from(JSON.stringify(required)).toString('base64')
+} })
+
+test('identical content stays local and oversized documents stop', async t => {
+  const request = t.mock.method(globalThis, 'fetch', () => { throw Error('unexpected request') })
+  assert.equal((await refresh(html, html)).action, 'skip')
+  assert.throws(() => planRefresh('', 'a'.repeat(12001)))
+  assert.throws(() => planRefresh('', '界'.repeat(9000)))
+  assert.equal(request.mock.callCount(), 0)
+})
+
+test('reject unexpected payment terms before approval', () => {
+  checkOffer(plan, required)
+  for (const field of Object.keys(terms)) {
+    assert.throws(() => checkOffer(plan, { ...required, accepts: [{ ...terms, [field]: 'invalid' }] }))
+  }
+  assert.throws(() => checkOffer(plan, { ...required, resource: { url: 'https://example.org' } }))
+  assert.throws(() => checkOffer(plan, { ...required, accepts: [terms, terms] }))
+})
+
+test('a declined or missing approval stops at the price', async t => {
+  const request = t.mock.method(globalThis, 'fetch', quote)
+  for (const approve of [undefined, () => false, () => 'yes']) {
+    assert.equal((await refresh('', html, { client: {}, approve })).action, 'quoted')
+  }
+  assert.equal(request.mock.callCount(), 3)
+})
+
+test('simulated purchase requires a valid receipt and never retries an interrupted response', async t => {
+  const report = { product: 'HTML to JSON', source: { provider: 'caller HTML' },
+    result: { title: '', description: '', headings: ['Release 2'], text: 'Release 2', links: [], truncated: false } }
+  const receipt = { success: true, network: plan.network, transaction: '0x' + '1'.repeat(64) }
+  const client = {
+    createPaymentPayload: async () => ({}),
+    encodePaymentSignatureHeader: () => ({ 'payment-signature': 'simulation' }),
+    getPaymentSettleResponse: () => receipt
+  }
+  let interrupted = false
+  const request = t.mock.method(globalThis, 'fetch', (url, options) => {
+    assert.equal(url, plan.url)
+    assert.equal(options.body, plan.body)
+    if (!options.headers['payment-signature']) return quote()
+    if (interrupted) throw Error('lost response')
+    return Response.json(report)
+  })
+  const run = () => refresh('', html, { client, approve: async review => review.html === html })
+  assert.deepEqual(await run(), { action: 'delivered', receipt, report })
+  receipt.success = false
+  await assert.rejects(run(), /Outcome unclear/)
+  interrupted = true
+  await assert.rejects(run(), /Outcome unclear/)
+  assert.equal(request.mock.callCount(), 6)
+})
