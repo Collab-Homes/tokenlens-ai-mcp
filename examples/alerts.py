@@ -17,14 +17,25 @@ def token_address(value):
 
 
 def parse(report):
-    source, assessment = report["source"], report["assessment"]
-    if (report["product"] not in ("Token Verdict AI", "Full Token Report")
+    source = report["source"]
+    if report["product"] == "Liquidity & Price Impact":
+        quotes = report["quotes"]
+        if ([q["usdcIn"] for q in quotes] != [10, 100, 1000, 10000]
+                or any(type(q[key]) not in (int, float) or not math.isfinite(q[key])
+                       for q in quotes for key in ("priceChangeVs10Bps", "twoQuoteGapBps"))
+                or quotes[0]["priceChangeVs10Bps"] != 0):
+            raise ValueError("Expected all four valid quote sizes")
+        assessment = dict(maxAbsPriceChangeBps=max(abs(q["priceChangeVs10Bps"]) for q in quotes),
+                          maxTwoQuoteGapBps=max(q["twoQuoteGapBps"] for q in quotes))
+    else:
+        assessment = report["assessment"]
+    if (report["product"] not in ("Liquidity & Price Impact", "Token Verdict AI", "Full Token Report")
             or source["chainId"] != 8453 or source["protocol"] != "Uniswap v3"
             or source["quoteAsset"].lower() != USDC
             or type(source["block"]) is not int or not 0 < source["block"] < 2**53
             or not re.fullmatch(r"0x[0-9a-fA-F]{64}", source["blockHash"])
             or source["feePpm"] not in (100, 500, 3000, 10000)):
-        raise ValueError("Expected a Base verdict or full report")
+        raise ValueError("Expected a Base liquidity, verdict or full report")
     datetime.fromisoformat(source["asOf"].replace("Z", "+00:00"))
     token_address(source["token"])
     for name in ("maxAbsPriceChangeBps", "maxTwoQuoteGapBps"):

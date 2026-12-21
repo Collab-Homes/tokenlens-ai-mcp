@@ -1,6 +1,35 @@
 # TokenLens AI + AgentTools
 
-Verify a USDC transfer, check a Base wallet balance or turn public HTML into Markdown from one remote MCP server. **One free tool and 24 pay-per-call tools** use the same JSON responses over MCP and HTTP. A price request needs no wallet. Paid calls cost **0.005 to 0.05 USDC** on Base.
+Turn **public HTML into JSON** or **compare Base liquidity across four order sizes**. Each direct report costs **0.01 USDC on Base**. Preview results without a wallet. The remote MCP server also offers free coverage and 22 other paid tools.
+
+## Start with one report
+
+| Job | Inspect the result for free | Request a fresh report |
+| --- | --- | --- |
+| Track a new link or heading in release notes | [Extract JSON](https://tokenlens-ai.igor-3d2.workers.dev/samples/extract.json) | [Send public HTML](#compare-page-changes) with `tokenlens_extract` |
+| Flag changes in WETH price impact across 10, 100, 1,000 and 10,000 USDC | [Liquidity JSON](https://tokenlens-ai.igor-3d2.workers.dev/samples/liquidity.json) | [Check coverage](#liquidity-alerts) and [review a WETH report purchase](https://tokenlens-ai.igor-3d2.workers.dev/comprar?product=liquidity&lang=en) |
+
+**Try one workflow offline** from a clone with Node.js 22+. Choose the first command for a page diff or the second for a liquidity alert.
+
+```sh
+node examples/page-changes.mjs
+node examples/alerts.mjs
+```
+
+**Already using x402?** Choose one of these imports. Read the [payment controls](#payment-controls) first. Both calls below stop before payment. An unsigned request sends your input to TokenLens. Use only public data.
+
+```js
+import { refresh } from './examples/extract-refresh.mjs'
+import { refreshLiquidity } from './examples/liquidity-refresh.mjs'
+
+// Extract skips identical HTML. A URL alone is insufficient.
+console.log(await refresh('<h1>v1</h1>', '<h1>v2</h1>'))
+// Liquidity first checks free coverage for WETH on Base.
+console.log(await refreshLiquidity('0x4200000000000000000000000000000000000006'))
+```
+
+For one purchase, pass a final options object with your configured x402 HTTP client and an approval callback, `{ client, approve }`. Review the exact input, recipient, network, asset and amount. Returning boolean `true` can spend real USDC. Save the report and receipt. If delivery is uncertain, stop and check settlement before any retry. An agent can reuse the last successful result to [track page changes](#compare-page-changes) or [flag a liquidity change](#liquidity-alerts).
+
 
 [Find us on Agent402](#find-tokenlens-on-agent402) · [Compare page changes](#compare-page-changes) · [Test x402 checkout](#test-x402-checkout) · [Connect an MCP client](#connect-an-mcp-client) · [Try AgentTools](https://tokenlens-ai.igor-3d2.workers.dev/agenttools) · [Compare liquidity reports](#choose-one-report) · [Payment controls](#payment-controls)
 
@@ -8,7 +37,7 @@ Verify a USDC transfer, check a Base wallet balance or turn public HTML into Mar
 
 ## Liquidity alerts
 
-**When should an agent flag a change in WETH liquidity?** Compare two saved Token Verdict AI or Full Token Report responses for the same Base token. The [interactive demo](https://tokenlens-ai.igor-3d2.workers.dev/demo) replays historical WETH data and lets you check current coverage without a wallet.
+**When should an agent flag a change in WETH liquidity?** Compare two saved Liquidity & Price Impact, Token Verdict AI or Full Token Report responses for the same Base token. The [interactive demo](https://tokenlens-ai.igor-3d2.workers.dev/demo) replays historical WETH data and lets you check current coverage without a wallet.
 
 Clone this repository and run either example from the root. Python 3.10+ and Node.js 22+ work without extra packages. Both commands run offline.
 
@@ -34,7 +63,9 @@ python examples/alerts.py --coverage 0x4200000000000000000000000000000000000006
 node examples/alerts.mjs --coverage 0x4200000000000000000000000000000000000006
 ```
 
-With MCP, call `tokenlens_coverage` first. Skip a paid report if coverage is false or unknown. For a covered token, [review the JSON sample](https://tokenlens-ai.igor-3d2.workers.dev/samples/verdict.json) or request a price with `tokenlens_verdict` without a payment signature. [Review a WETH verdict](https://tokenlens-ai.igor-3d2.workers.dev/comprar?product=verdict&lang=en) for **0.02 USDC per report** on Base. Two new verdicts cost **0.04 USDC**. Require explicit payment authorization for each purchase.
+With MCP, call `tokenlens_coverage` first. Skip the purchase if coverage is false or unknown. For a covered token use `tokenlens_liquidity` without a payment signature to check the price. One direct snapshot costs **0.01 USDC**. Two snapshots at different blocks cost **0.02 USDC**. If you have a saved baseline you need only one new snapshot. Authorize each purchase separately.
+
+[The JavaScript example](examples/liquidity-refresh.mjs) accepts `{ previous: savedReport }` to skip when the coverage block hasn't advanced. An unsigned test with `node examples/liquidity-refresh.mjs --quote-sepolia` checks a WETH quote on the test Worker. It does not sign or trade.
 
 Save the report bodies at two different blocks. To set the threshold to 75 bps, run either command locally.
 
@@ -79,7 +110,7 @@ If both qualify, two separate reports would cost 0.04 USDC. The preview spends z
 
 ### Compare two snapshots for free
 
-See what changed between two Base blocks. Run the first command to compare two historical WETH samples, or the second with two saved Token Verdict AI or Full Token Report JSON responses. Saved files stay on your machine. Neither command makes a purchase.
+See what changed between two Base blocks. Run the first command to compare two historical WETH samples, or the second with two saved Liquidity & Price Impact, Token Verdict AI or Full Token Report JSON responses. Saved files stay on your machine. Neither command makes a purchase.
 
 ```sh
 node examples/compare.mjs
@@ -358,7 +389,7 @@ Use a server-side client. The endpoint accepts POST requests and rejects cross-o
 
 ```json
 {
-  "name": "tokenlens_report",
+  "name": "tokenlens_liquidity",
   "arguments": { "token": "0x4200000000000000000000000000000000000006" }
 }
 ```
@@ -368,10 +399,10 @@ For paid tools, an unsigned call returns `isError: true` with an x402 v2 offer i
 ## Use HTTP directly
 
 ```sh
-curl -i 'https://tokenlens-ai.igor-3d2.workers.dev/v1/report?token=0x4200000000000000000000000000000000000006'
+curl -i 'https://tokenlens-ai.igor-3d2.workers.dev/v1/liquidity?token=0x4200000000000000000000000000000000000006'
 ```
 
-Expect HTTP 402 and a `PAYMENT-REQUIRED` header for a covered token. The other routes are `/v1/liquidity` and `/v1/verdict`. HTTP 404 indicates insufficient coverage for a valid token. HTTP 503 indicates temporary unavailability.
+Expect HTTP 402 and a `PAYMENT-REQUIRED` header for a covered token. The other routes are `/v1/report` and `/v1/verdict`. HTTP 404 indicates insufficient coverage for a valid token. HTTP 503 indicates temporary unavailability.
 
 ## Payment controls
 

@@ -3,8 +3,18 @@ import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import { pathToFileURL } from 'node:url'
 
-function parseReport({ product, source, assessment }) {
-  assert(['Token Verdict AI', 'Full Token Report'].includes(product), 'Use a verdict or full report')
+export function parseReport({ product, source, assessment, quotes }) {
+  if (product === 'Liquidity & Price Impact') {
+    assert.deepEqual(quotes.map(q => q.usdcIn), [10, 100, 1000, 10000], 'Expected all four quote sizes')
+    assert(quotes.every(q => Number.isFinite(q.priceChangeVs10Bps) && Number.isFinite(q.twoQuoteGapBps)))
+    assert.equal(quotes[0].priceChangeVs10Bps, 0)
+    assessment = {
+      maxAbsPriceChangeBps: Math.max(...quotes.map(q => Math.abs(q.priceChangeVs10Bps))),
+      maxTwoQuoteGapBps: Math.max(...quotes.map(q => q.twoQuoteGapBps))
+    }
+  } else {
+    assert(['Token Verdict AI', 'Full Token Report'].includes(product), 'Use a liquidity, verdict or full report')
+  }
   assert.equal(source.chainId, 8453, 'Expected Base mainnet')
   assert.equal(source.protocol, 'Uniswap v3')
   assert.equal(source.quoteAsset.toLowerCase(), '0x833589fcd6edb6e08f4c7c32d4f71b54bda02913')

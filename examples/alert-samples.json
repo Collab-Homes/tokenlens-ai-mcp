@@ -1,20 +1,59 @@
 [
   {
-    "product": "Token Verdict AI",
+    "product": "Liquidity & Price Impact",
     "source": {
-      "token": "0x4200000000000000000000000000000000000006",
       "chainId": 8453,
       "protocol": "Uniswap v3",
+      "quoter": "0x3d4e44Eb1374240CE5F1B871ab261CD16335B76a",
       "quoteAsset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
-      "block": 72173558,
-      "blockHash": "0x8b5377fc81a53956fdd5427e8ea8b1856b1918a20fd8a94c5e720415328fc060",
+      "token": "0x4200000000000000000000000000000000000006",
+      "decimals": 18,
+      "block": 72173525,
+      "blockHash": "0x54d2300eed1ba24b865e891a9dd70c3f9db9c6a6d0e88cd60b68ffe242503be0",
+      "asOf": "2026-12-18T20:18:00.000Z",
       "feePpm": 100,
-      "asOf": "2026-12-18T20:18:07.000Z"
+      "feeTiersTestedPpm": [
+        100,
+        500,
+        3000,
+        10000
+      ]
     },
-    "assessment": {
-      "maxAbsPriceChangeBps": 60.956,
-      "maxTwoQuoteGapBps": 119.909
-    }
+    "limitations": [
+      "Base mainnet snapshot. One direct Uniswap v3 pool selected by best output for 100 USDC among successful fee tiers. Other pools and routes may differ.",
+      "Reverse quotes use the original pool state, not consecutive fills. Gas, taxes and execution changes excluded. Quotes do not establish sellability, token safety or fair value.",
+      "For research only. No investment recommendation."
+    ],
+    "quotes": [
+      {
+        "usdcIn": 10,
+        "tokenOutRaw": "6671735642535238",
+        "priceChangeVs10Bps": 0,
+        "reverseUsdc": 9.997907,
+        "twoQuoteGapBps": 2.093
+      },
+      {
+        "usdcIn": 100,
+        "tokenOutRaw": "66714570064110835",
+        "priceChangeVs10Bps": 0.417,
+        "reverseUsdc": 99.970722,
+        "twoQuoteGapBps": 2.927
+      },
+      {
+        "usdcIn": 1000,
+        "tokenOutRaw": "666867318118800423",
+        "priceChangeVs10Bps": 4.592,
+        "reverseUsdc": 998.895139,
+        "twoQuoteGapBps": 11.048
+      },
+      {
+        "usdcIn": 10000,
+        "tokenOutRaw": "6631313593403986158",
+        "priceChangeVs10Bps": 60.956,
+        "reverseUsdc": 9880.090029,
+        "twoQuoteGapBps": 119.909
+      }
+    ]
   },
   {
     "product": "Full Token Report",
