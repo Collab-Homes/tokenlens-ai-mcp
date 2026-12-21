@@ -2,7 +2,7 @@
 
 Verify a USDC transfer, check a Base wallet balance or turn public HTML into Markdown from one remote MCP server. **One free tool and 22 pay-per-call tools** use the same JSON responses over MCP and HTTP. A price request needs no wallet. Paid calls cost **0.005 to 0.05 USDC** on Base.
 
-[Test x402 checkout](#test-x402-checkout) · [Connect an MCP client](#connect-an-mcp-client) · [Try AgentTools](https://tokenlens-ai.igor-3d2.workers.dev/agenttools) · [Compare liquidity reports](#choose-one-report) · [Payment controls](#payment-controls)
+[Compare page changes](#compare-page-changes) · [Test x402 checkout](#test-x402-checkout) · [Connect an MCP client](#connect-an-mcp-client) · [Try AgentTools](https://tokenlens-ai.igor-3d2.workers.dev/agenttools) · [Compare liquidity reports](#choose-one-report) · [Payment controls](#payment-controls)
 
 ## Track liquidity on Base
 
@@ -42,6 +42,27 @@ The output reports the later value minus the earlier one in basis points. A posi
 | Which sentences summarize this public document? | [See the original sentences selected by the model](https://tokenlens-ai.igor-3d2.workers.dev/samples/summary.json) | 0.02 USDC |
 
 **Independent payment check.** [PayAPI Market verified the USDC receipt route](https://payapi.market/api/tokenlens-ai-base-usdc-transfer-receipt) with a [0.005 USDC payment on Base](https://basescan.org/tx/0x2a5b36874efbf5aaeb0e0e0cd14c0f9de0906338574254dfb585daee5a6e9a0e). This check covers the receipt route only. Browse the [HTTP directory](https://agent-tools.cloud/services/tokenlens-ai-igor-3d2-workers-dev-sub4361) or the [remote MCP server](https://agent-tools.cloud/mcp/servers/tokenlens-ai-agenttools).
+
+## Compare page changes
+
+Did the release notes gain a new link? Did the documentation text change? Choose one output for each public page you track.
+
+| Goal | Endpoint | MCP tool | Price per fresh result on Base |
+| --- | --- | --- | ---: |
+| Check titles, headings, text and links | [POST /v1/extract](https://tokenlens-ai.igor-3d2.workers.dev/samples/extract.json) | `tokenlens_extract` | 0.01 USDC |
+| Compare text with headings and lists | [POST /v1/markdown](https://tokenlens-ai.igor-3d2.workers.dev/samples/markdown.json) | `tokenlens_markdown` | 0.01 USDC |
+
+The links above open free example results. Each endpoint accepts either a [supported page ID](https://tokenlens-ai.igor-3d2.workers.dev/products.json) such as `{"page":"iana-domains"}` or your own public HTML, up to 12,000 characters. A URL alone is not a supported input.
+
+Run this **free offline demo** from the repository with Node.js 22+. It compares two synthetic versions of a release page and reports a new link and changed text.
+
+```sh
+node examples/page-changes.mjs
+```
+
+Already have two responses? Save just the JSON bodies from the same product and document. Run `node examples/page-changes.mjs before.json after.json`. No upload or payment is needed. A partial result may miss changes. Confirm document identity yourself when supplying HTML.
+
+To preview a fresh price, run **one** of `node examples/agenttools.mjs extract` or `node examples/agenttools.mjs markdown`. Both stop at HTTP 402. [Agent instructions](skills/tokenlens-page-changes/SKILL.md) · [Payment controls](#payment-controls)
 
 ## Find a tool in Coinbase Bazaar
 
