@@ -1,0 +1,25 @@
+{
+  "domain": "example.com",
+  "market": "BR",
+  "language": "pt",
+  "terms": [
+    "houses",
+    "apartments",
+    "land"
+  ],
+  "previous": "1,2,0",
+  "rows": [
+    [
+      "example.org",
+      "example.com"
+    ],
+    [
+      "example.org",
+      "example.net"
+    ],
+    [
+      "example.com",
+      "example.net"
+    ]
+  ]
+}

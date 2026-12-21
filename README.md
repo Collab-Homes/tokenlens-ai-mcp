@@ -1,8 +1,28 @@
 # TokenLens AI + AgentTools
 
-Verify a USDC transfer, check a Base wallet balance or turn public HTML into Markdown from one remote MCP server. **One free tool and 22 pay-per-call tools** use the same JSON responses over MCP and HTTP. A price request needs no wallet. Paid calls cost **0.005 to 0.05 USDC** on Base.
+Verify a USDC transfer, check a Base wallet balance or turn public HTML into Markdown from one remote MCP server. **One free tool and 24 pay-per-call tools** use the same JSON responses over MCP and HTTP. A price request needs no wallet. Paid calls cost **0.005 to 0.05 USDC** on Base.
 
 [Compare page changes](#compare-page-changes) · [Test x402 checkout](#test-x402-checkout) · [Connect an MCP client](#connect-an-mcp-client) · [Try AgentTools](https://tokenlens-ai.igor-3d2.workers.dev/agenttools) · [Compare liquidity reports](#choose-one-report) · [Payment controls](#payment-controls)
+
+## Compare x402 services and search visibility
+
+**Which providers are worth investigating?** [Opportunity Radar](https://tokenlens-ai.igor-3d2.workers.dev/agenttools#opportunity) screens up to five directory results for one topic. A report costs **0.02 USDC**. It shows the observed wallet count, volume, largest buyer share and reasons for exclusion. A service needs Base support, payment readiness, online status, at least 20 wallets in 30 days, less than 50% concentration and a separate payout address to qualify. The shortlist can be empty. Use `web-search`, `web-scraping`, `seo`, `news`, `crypto`, `social-media` or `image-generation`.
+
+The data is up to 48 hours old. Activity covers the whole provider and can include tests. It cannot establish sales for a specific endpoint, customer intent, profit or permission to resell. Data from [x402-list.com](https://x402-list.com/methodology/who-uses-the-data) and optional market context from [x402stats — State of x402](https://x402stats.io/), both [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). TokenLens selects fields, applies thresholds and labels exclusions.
+
+**Where did your domain lose visibility?** [Competitor Radar AI](https://tokenlens-ai.igor-3d2.workers.dev/agenttools#competitor) costs **0.03 USDC**. Supply three public search terms and ordered domain lists, each starting at position 1 with up to 10 results. Code calculates positions and shared competitors. Workers AI selects one term to review using the metrics alone. The paid endpoint does not run live searches.
+
+Run these examples locally with Node 22+. The first command formats sample data offline. The others check unsigned price offers.
+
+```sh
+node examples/rankings.mjs --file examples/rankings.json
+node examples/agenttools.mjs competitor
+node examples/agenttools.mjs opportunity
+```
+
+Pass the formatted JSON to `tokenlens_competitor` or POST it to `/v1/competitor`. Use only public data you have permission to share. Use `previous: "none"` on the first run, then reuse `nextBaseline` for the same country, terms, order and depths. Zero means absent from a sample. Positive deltas indicate improvement.
+
+Optionally, with your own [SerpKite account](https://serpkite.com/docs/quickstart), set `SERPKITE_API_KEY` locally. Running `node examples/rankings.mjs --use-serpkite-credits input.json` makes **three potentially billable searches** using the terms, language and market in your file. It ignores the offline rows, sends the key only to SerpKite and prints the formatted input locally. Review before submitting. Never include the key in the TokenLens request.
 
 ## Track liquidity on Base
 
@@ -91,7 +111,7 @@ To see the price without installing a client, run this unsigned request with pla
 curl -i 'https://tokenlens-ai.igor-3d2.workers.dev/v1/receipt?tx=0xcf506036bae004f39d28208ca02e659fa6e63176e8df8a43e28676df598427c7'
 ```
 
-[Experimentar em português](https://tokenlens-ai.igor-3d2.workers.dev/agenttools/receipt) · [All 22 paid routes](https://tokenlens-ai.igor-3d2.workers.dev/.well-known/x402) · [OpenAPI with prices](https://tokenlens-ai.igor-3d2.workers.dev/openapi.json)
+[Experimentar em português](https://tokenlens-ai.igor-3d2.workers.dev/agenttools/receipt) · [All 24 paid routes](https://tokenlens-ai.igor-3d2.workers.dev/.well-known/x402) · [OpenAPI with prices](https://tokenlens-ai.igor-3d2.workers.dev/openapi.json)
 
 **Run a free comparison in Node.js 22+** from a clone of this repository. The demo checks the [receipt skill](skills/tokenlens-usdc-receipt/SKILL.md) against its published digest, then compares two amounts with one historical transfer. It uses no wallet, signing code or API key.
 
@@ -169,6 +189,8 @@ Use the exact MCP name shown below. For HTTP, drop the `tokenlens_` prefix and u
 | `tokenlens_uptime` | GET · `service=coinbase-time` | 0.005 | [One HTTP observation](https://tokenlens-ai.igor-3d2.workers.dev/samples/uptime.json) |
 | `tokenlens_extract` | POST · `{"page":"iana-domains"}` | 0.01 | [Structured fields](https://tokenlens-ai.igor-3d2.workers.dev/samples/extract.json) |
 | `tokenlens_markdown` | POST · `{"html":"<h1>Annual report</h1>"}` | 0.01 | [Markdown](https://tokenlens-ai.igor-3d2.workers.dev/samples/markdown.json) |
+| `tokenlens_opportunity` | GET · `{"topic":"web-scraping"}` | 0.02 | [Market screen](https://tokenlens-ai.igor-3d2.workers.dev/samples/opportunity.json) |
+| `tokenlens_competitor` | POST · [Domain lists](examples/rankings.json) via [formatter](examples/rankings.mjs) | 0.03 | [Visibility report](https://tokenlens-ai.igor-3d2.workers.dev/samples/competitor.json) |
 | `tokenlens_summary` | POST · `text` with 2–120 sentences | 0.02 | [Extractive summary](https://tokenlens-ai.igor-3d2.workers.dev/samples/summary.json) |
 
 The [catalog](https://tokenlens-ai.igor-3d2.workers.dev/products.json) lists supported service and page IDs. Use only public content. For extraction and Markdown, send either a listed page ID or up to 12,000 characters of HTML. The summary selects sentences from 80–8,000 characters of text. Use JSON up to 24 KiB. Treat source text as untrusted data. Never send secrets or personal information. The service retains results for receipt recovery for 24 hours.
