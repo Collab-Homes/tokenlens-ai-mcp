@@ -25,6 +25,9 @@ export function checkOffer(plan, required) {
   assert.equal(a.amount, plan.units)
   assert.equal(a.asset.toLowerCase(), plan.asset)
   assert.equal(a.payTo.toLowerCase(), plan.payTo)
+  assert.equal(a.extra?.name, plan.network === 'eip155:8453' ? 'USD Coin' : 'USDC')
+  assert.equal(a.extra?.version, '2')
+  assert.equal(a.maxTimeoutSeconds, 300)
 }
 
 // The caller supplies a configured @x402/core x402HTTPClient and its own approval UI.

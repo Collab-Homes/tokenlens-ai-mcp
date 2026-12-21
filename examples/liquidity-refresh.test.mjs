@@ -8,7 +8,7 @@ import { refreshLiquidity } from './liquidity-refresh.mjs'
 const [report, same, later, other] = JSON.parse(await readFile(new URL('alert-samples.json', import.meta.url)))
 const { token, block } = report.source
 const url = 'https://tokenlens-ai.igor-3d2.workers.dev/v1/liquidity?token=' + token
-const terms = { scheme: 'exact', network: 'eip155:8453', amount: '10000',
+const terms = { scheme: 'exact', extra: { name: 'USD Coin', version: '2' }, maxTimeoutSeconds: 300, network: 'eip155:8453', amount: '10000',
   asset: '0x833589fcd6edb6e08f4c7c32d4f71b54bda02913', payTo: '0xea3ba7d56e3b7e58b399c92f4b4521023ea60067' }
 const offer = { x402Version: 2, resource: { url }, accepts: [terms] }
 const coverage = covered => Response.json({ chainId: 8453, token, covered, block })

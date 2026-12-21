@@ -4,7 +4,7 @@ import { planRefresh, refresh, checkOffer } from './extract-refresh.mjs'
 
 const html = '<h1>Release 2</h1>'
 const plan = planRefresh('', html)
-const terms = { scheme: 'exact', network: plan.network, asset: plan.asset, payTo: plan.payTo, amount: plan.units }
+const terms = { scheme: 'exact', extra: { name: 'USD Coin', version: '2' }, maxTimeoutSeconds: 300, network: plan.network, asset: plan.asset, payTo: plan.payTo, amount: plan.units }
 const required = { x402Version: 2, resource: { url: plan.url }, accepts: [terms] }
 const quote = () => new Response(null, { status: 402, headers: {
   'payment-required': Buffer.from(JSON.stringify(required)).toString('base64')

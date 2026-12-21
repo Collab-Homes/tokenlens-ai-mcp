@@ -28,8 +28,40 @@ console.log(await refresh('<h1>v1</h1>', '<h1>v2</h1>'))
 console.log(await refreshLiquidity('0x4200000000000000000000000000000000000006'))
 ```
 
+## Authorize one direct purchase
+
 For one purchase, pass a final options object with your configured x402 HTTP client and an approval callback, `{ client, approve }`. Review the exact input, recipient, network, asset and amount. Returning boolean `true` can spend real USDC. Save the report and receipt. If delivery is uncertain, stop and check settlement before any retry. An agent can reuse the last successful result to [track page changes](#compare-page-changes) or [flag a liquidity change](#liquidity-alerts).
 
+A price quote is free. The public commands stop at the price by design. To enable delivery in a Node.js app that already has a wallet, use the following function with a **trusted wallet signer** and your own approval interface. Tested with `@x402/core` and `@x402/evm` 2.30.0. Never paste a private key into the example. Stop if your wallet raises a security warning. [Review payment controls](#payment-controls).
+
+```js
+import { x402Client, x402HTTPClient } from '@x402/core/client'
+import { ExactEvmScheme } from '@x402/evm/exact/client'
+import { refresh } from './examples/extract-refresh.mjs'
+import { refreshLiquidity } from './examples/liquidity-refresh.mjs'
+
+export async function buyOne(job, signer, confirmOnce, { sepolia = true } = {}) {
+  if (typeof confirmOnce !== 'function') throw Error('Approval interface required')
+  const wallet = new x402Client()
+  wallet.setSpendControls({ maxAmountPerPayment: sepolia ? '$0.002' : '$0.01' })
+  wallet.register(sepolia ? 'eip155:84532' : 'eip155:8453', new ExactEvmScheme(signer))
+  const options = { sepolia, client: new x402HTTPClient(wallet), approve: confirmOnce }
+  if (job.kind === 'extract') return refresh(job.before, job.after, options)
+  if (job.kind === 'liquidity') return refreshLiquidity(job.token, { ...options, previous: job.previous })
+  throw Error('Choose extract or liquidity')
+}
+```
+
+Use one job per call. For example, pass `{ kind: 'extract', before: '', after: '<h1>Release 2</h1>' }` or `{ kind: 'liquidity', token: '0x4200000000000000000000000000000000000006' }`. The callback receives the input, URL, network, USDC contract, recipient and atomic units. Render these fields as plain text. Require explicit approval for this exact job. On Base, 10,000 units equal 0.01 USDC.
+
+| Result | What to do |
+| --- | --- |
+| `skip` | Keep the previous report. No payment requested. |
+| `quoted` | Review the price. No payment was signed. |
+| `delivered` | Save `report` and `receipt.transaction` separately. |
+| Error after signing | Stop. Check the original authorization and settlement before retrying. |
+
+The function defaults to Base Sepolia. Passing `{ sepolia: false }` enables real Base USDC after approval. Testnet deliveries with one transfer per request were verified for [public HTML](https://sepolia.basescan.org/tx/0x6444c66d16f998840420bc2546f1827d47bc2667719100a2bc083569086d4fc4) and [WETH liquidity](https://sepolia.basescan.org/tx/0x8bd74bb89bd870975c9040a6d653a94252d1e551d811d68855426b54bbe8e0a7).
 
 [Find us on Agent402](#find-tokenlens-on-agent402) · [Compare page changes](#compare-page-changes) · [Test x402 checkout](#test-x402-checkout) · [Connect an MCP client](#connect-an-mcp-client) · [Try AgentTools](https://tokenlens-ai.igor-3d2.workers.dev/agenttools) · [Compare liquidity reports](#choose-one-report) · [Payment controls](#payment-controls)
 
@@ -406,7 +438,7 @@ Expect HTTP 402 and a `PAYMENT-REQUIRED` header for a covered token. The other r
 
 ## Payment controls
 
-> **Wallet safety** — A security warning was reported for the checkout domain. Review is pending. If your wallet warns you, stop. Never disable protection, approve unlimited spending or share a recovery phrase or private key. The examples above require no wallet.
+> **Wallet safety** — A security warning was reported for the checkout domain. Review is pending. If your wallet warns you, stop. Never disable protection, approve unlimited spending or share a recovery phrase or private key. Offline examples and price checks require no wallet.
 
 1. Before payment, verify the exact resource, USDC contract, network, recipient and amount against an independently approved policy. Require explicit approval and cap the cost to one request.
 2. An x402 client can send the signed authorization in `_meta["x402/payment"]` on the same tool call or in the HTTP `PAYMENT-SIGNATURE` header. Coinbase CDP facilitates settlement.
