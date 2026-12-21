@@ -2,7 +2,7 @@
 
 Verify a USDC transfer, check a Base wallet balance or turn public HTML into Markdown from one remote MCP server. **One free tool and 24 pay-per-call tools** use the same JSON responses over MCP and HTTP. A price request needs no wallet. Paid calls cost **0.005 to 0.05 USDC** on Base.
 
-[Compare page changes](#compare-page-changes) · [Test x402 checkout](#test-x402-checkout) · [Connect an MCP client](#connect-an-mcp-client) · [Try AgentTools](https://tokenlens-ai.igor-3d2.workers.dev/agenttools) · [Compare liquidity reports](#choose-one-report) · [Payment controls](#payment-controls)
+[Find us on Agent402](#find-tokenlens-on-agent402) · [Compare page changes](#compare-page-changes) · [Test x402 checkout](#test-x402-checkout) · [Connect an MCP client](#connect-an-mcp-client) · [Try AgentTools](https://tokenlens-ai.igor-3d2.workers.dev/agenttools) · [Compare liquidity reports](#choose-one-report) · [Payment controls](#payment-controls)
 
 [**Test for free**](https://tokenlens-ai.igor-3d2.workers.dev/demo) · [Build a liquidity alert with Python or JavaScript](#liquidity-alerts)
 
@@ -143,6 +143,26 @@ node examples/page-changes.mjs
 Already have two responses? Save just the JSON bodies from the same product and document. Run `node examples/page-changes.mjs before.json after.json`. No upload or payment is needed. A partial result may miss changes. Confirm document identity yourself when supplying HTML.
 
 To preview a fresh price, run **one** of `node examples/agenttools.mjs extract` or `node examples/agenttools.mjs markdown`. Both stop at HTTP 402. [Agent instructions](skills/tokenlens-page-changes/SKILL.md) · [Payment controls](#payment-controls)
+
+## Find TokenLens on Agent402
+
+Which route fits your agent? Check the free search results and inspect a sample before choosing a provider.
+
+| Task | Free Agent402 search | Direct call on Base | Free sample |
+| --- | --- | --- | --- |
+| Convert public HTML to JSON for a release tracker | [HTML to JSON](https://agent402.tools/api/route?q=html%20to%20json&include=external&top=10) | [POST /v1/extract](#compare-page-changes) · 0.01 USDC | [Extracted fields](https://tokenlens-ai.igor-3d2.workers.dev/samples/extract.json) |
+| Compare WETH quotes by order size | [Token liquidity and price impact on Base](https://agent402.tools/api/route?q=token%20liquidity%20price%20impact%20Base&include=external&top=10) | [GET /v1/liquidity](#tokenlens-liquidity-reports) · 0.01 USDC | [Quote sizes](https://tokenlens-ai.igor-3d2.workers.dev/samples/liquidity.json) |
+
+Run the [free lookup](examples/agent402.mjs) from a clone with Node.js 22+. It reads public catalogs without a wallet, calls no paid endpoint and prints direct and routed prices separately.
+
+```sh
+node examples/agent402.mjs extract
+node examples/agent402.mjs liquidity
+```
+
+The [seller index](https://agent402.tools/api/index?seller=tokenlens-ai.igor-3d2.workers.dev) reports `executeViaCallableNow` and `executeViaLane` per route. An initial listing can be callable while `routerDispatchEligible` is false. Search order changes. A null rank means the route was outside the returned results. A null price means unknown.
+
+Agent402 buyers must opt in to external sellers with `include: "external"`. The router can select another provider and charge its own price. To choose TokenLens specifically, use its [direct API](https://tokenlens-ai.igor-3d2.workers.dev/agents.md) or [MCP server](#connect-an-mcp-client). Confirm the current payment terms before authorizing a purchase. See [Agent402 routing](https://agent402.tools/docs/Calling-the-Router).
 
 ## Find a tool in Coinbase Bazaar
 
