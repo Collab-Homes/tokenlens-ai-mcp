@@ -1,0 +1,70 @@
+[
+  {
+    "product": "Token Verdict AI",
+    "source": {
+      "token": "0x4200000000000000000000000000000000000006",
+      "chainId": 8453,
+      "protocol": "Uniswap v3",
+      "quoteAsset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+      "block": 72173558,
+      "blockHash": "0x8b5377fc81a53956fdd5427e8ea8b1856b1918a20fd8a94c5e720415328fc060",
+      "feePpm": 100,
+      "asOf": "2026-12-18T20:18:07.000Z"
+    },
+    "assessment": {
+      "maxAbsPriceChangeBps": 60.956,
+      "maxTwoQuoteGapBps": 119.909
+    }
+  },
+  {
+    "product": "Full Token Report",
+    "source": {
+      "token": "0x4200000000000000000000000000000000000006",
+      "chainId": 8453,
+      "protocol": "Uniswap v3",
+      "quoteAsset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+      "block": 72173586,
+      "blockHash": "0x13ffa3b6039f7e8fcb648228b1418542f1a58fc2962223138d8777474319aeba",
+      "feePpm": 100,
+      "asOf": "2026-12-18T20:18:12.000Z"
+    },
+    "assessment": {
+      "maxAbsPriceChangeBps": 60.956,
+      "maxTwoQuoteGapBps": 119.909
+    }
+  },
+  {
+    "product": "Full Token Report",
+    "source": {
+      "token": "0x4200000000000000000000000000000000000006",
+      "chainId": 8453,
+      "protocol": "Uniswap v3",
+      "quoteAsset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+      "block": 72211178,
+      "blockHash": "0x462b21ba646b7a99aef5bfca9f6aca53596f33ebcceca2aa37ec670d5c6baefb",
+      "feePpm": 100,
+      "asOf": "2026-12-18T22:23:31.000Z"
+    },
+    "assessment": {
+      "maxAbsPriceChangeBps": 141.673,
+      "maxTwoQuoteGapBps": 223.633
+    }
+  },
+  {
+    "product": "Full Token Report",
+    "source": {
+      "token": "0x4200000000000000000000000000000000000006",
+      "chainId": 8453,
+      "protocol": "Uniswap v3",
+      "quoteAsset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+      "block": 72323556,
+      "blockHash": "0x5a76bcd0318962dc9157665d421d1f0d2db8b78c2df800038789e4c12cc8b128",
+      "feePpm": 500,
+      "asOf": "2026-12-19T04:38:06.000Z"
+    },
+    "assessment": {
+      "maxAbsPriceChangeBps": 7.157,
+      "maxTwoQuoteGapBps": 22.801
+    }
+  }
+]

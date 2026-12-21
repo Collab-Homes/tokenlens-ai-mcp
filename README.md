@@ -4,6 +4,47 @@ Verify a USDC transfer, check a Base wallet balance or turn public HTML into Mar
 
 [Compare page changes](#compare-page-changes) · [Test x402 checkout](#test-x402-checkout) · [Connect an MCP client](#connect-an-mcp-client) · [Try AgentTools](https://tokenlens-ai.igor-3d2.workers.dev/agenttools) · [Compare liquidity reports](#choose-one-report) · [Payment controls](#payment-controls)
 
+[**Test for free**](https://tokenlens-ai.igor-3d2.workers.dev/demo) · [Build a liquidity alert with Python or JavaScript](#liquidity-alerts)
+
+## Liquidity alerts
+
+**When should an agent flag a change in WETH liquidity?** Compare two saved Token Verdict AI or Full Token Report responses for the same Base token. The [interactive demo](https://tokenlens-ai.igor-3d2.workers.dev/demo) replays historical WETH data and lets you check current coverage without a wallet.
+
+Clone this repository and run either example from the root. Python 3.10+ and Node.js 22+ work without extra packages. Both commands run offline.
+
+```sh
+python examples/alerts.py
+node examples/alerts.mjs
+```
+
+The [four historical snapshots](examples/alert-samples.json) contain selected fields from test reports on Base market data. The examples return three decisions.
+
+| Change in price impact | Local decision at 50 bps |
+| --- | --- |
+| +80.717 bps | `alert` |
+| 0.000 bps | `no_alert` |
+| −134.516 bps with a different fee tier | `review_pool` |
+
+At each block, `maxAbsPriceChangeBps` measures the largest absolute difference in effective quote price across 100, 1,000 and 10,000 USDC relative to the 10 USDC quote. The examples subtract the earlier reading from the later one. An increase at or above the threshold triggers an alert. A change of pool always takes priority. This local rule measures sensitivity to trade size and sends no notifications or orders.
+
+**Check coverage for free** before requesting any paid report. The commands below query WETH on Base. Append `--sepolia` for the test Worker, which also reads Base mainnet market data.
+
+```sh
+python examples/alerts.py --coverage 0x4200000000000000000000000000000000000006
+node examples/alerts.mjs --coverage 0x4200000000000000000000000000000000000006
+```
+
+With MCP, call `tokenlens_coverage` first. Skip a paid report if coverage is false or unknown. For a covered token, [review the JSON sample](https://tokenlens-ai.igor-3d2.workers.dev/samples/verdict.json) or request a price with `tokenlens_verdict` without a payment signature. [Review a WETH verdict](https://tokenlens-ai.igor-3d2.workers.dev/comprar?product=verdict&lang=en) for **0.02 USDC per report** on Base. Two new verdicts cost **0.04 USDC**. Require explicit payment authorization for each purchase.
+
+Save the report bodies at two different blocks. To set the threshold to 75 bps, run either command locally.
+
+```sh
+python examples/alerts.py earlier.json later.json 75
+node examples/alerts.mjs earlier.json later.json 75
+```
+
+For your own agent, import [evaluate_alert](examples/alerts.py) or [evaluateAlert](examples/alerts.mjs). The functions return `blocks`, `deltaBps`, `threshold` and `decision`. Reuse the last saved report as your baseline. Treat a pool change as a reason to review the comparison. Quotes can change and cannot guarantee execution.
+
 ## Compare x402 services and search visibility
 
 **Which providers are worth investigating?** [Opportunity Radar](https://tokenlens-ai.igor-3d2.workers.dev/agenttools#opportunity) screens up to five directory results for one topic. A report costs **0.02 USDC**. It shows the observed wallet count, volume, largest buyer share and reasons for exclusion. A service needs Base support, payment readiness, online status, at least 20 wallets in 30 days, less than 50% concentration and a separate payout address to qualify. The shortlist can be empty. Use `web-search`, `web-scraping`, `seo`, `news`, `crypto`, `social-media` or `image-generation`.
