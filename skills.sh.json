@@ -1,0 +1,26 @@
+{
+  "$schema": "https://skills.sh/schemas/skills.sh.schema.json",
+  "groupings": [
+    {
+      "title": "HTML to JSON",
+      "description": "Use Extract to find a new link or heading in public release notes. Compare saved results offline.",
+      "skills": [
+        "tokenlens-page-changes"
+      ]
+    },
+    {
+      "title": "Base liquidity",
+      "description": "Check token coverage for free. Compare Uniswap v3 price impact across order sizes and blocks.",
+      "skills": [
+        "tokenlens-watchlist"
+      ]
+    },
+    {
+      "title": "USDC receipts",
+      "description": "Match a finalized Base transfer to an amount and recipient.",
+      "skills": [
+        "tokenlens-usdc-receipt"
+      ]
+    }
+  ]
+}

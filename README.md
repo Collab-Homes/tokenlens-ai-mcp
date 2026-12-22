@@ -4,13 +4,14 @@ Turn **public HTML into JSON** or **compare Base liquidity across four order siz
 
 ## Try the tools without a wallet
 
-- [Postman collection](examples/TokenLens.postman_collection.json) · Import the JSON file to inspect two saved reports, check WETH coverage and request unsigned Base Sepolia quotes. HTTP 402 is the expected price response.
+- [Postman collection](examples/TokenLens.postman_collection.json) · In Postman, choose **Import** and paste the [raw JSON URL](https://raw.githubusercontent.com/Collab-Homes/tokenlens-ai-mcp/main/examples/TokenLens.postman_collection.json) to inspect two saved reports, check WETH coverage and request unsigned Base Sepolia quotes. HTTP 402 is the expected price response.
 - [Interactive demo](space/index.html) · Download the HTML and open it locally to compare a release and adjust a WETH alert. No external libraries or tracking.
 - [Track public page changes](skills/tokenlens-page-changes/SKILL.md) · [Compare liquidity and price impact](skills/tokenlens-watchlist/SKILL.md)
 
-Preview the available agent skills from this repository without installing them.
+Preview the three guides directly from the [TokenLens skill index](https://tokenlens-ai.igor-3d2.workers.dev/.well-known/agent-skills/index.json) or GitHub without installing them. Choose one source.
 
 ```sh
+npx skills add https://tokenlens-ai.igor-3d2.workers.dev --list
 npx skills add Collab-Homes/tokenlens-ai-mcp --list
 ```
 
@@ -283,11 +284,7 @@ node examples/receipt-demo.mjs
 
 Expect a match at 1,000 atomic units and a mismatch at 1,001. Both checks run locally on the same public sample. Add `--sepolia` for the separate test fixture.
 
-Agents can discover the [skill index](https://tokenlens-ai.igor-3d2.workers.dev/.well-known/agent-skills/index.json) and [API catalog](https://tokenlens-ai.igor-3d2.workers.dev/.well-known/api-catalog) directly from the host. With the Vercel Skills CLI, preview available skills without installing them.
-
-```sh
-npx skills add https://tokenlens-ai.igor-3d2.workers.dev --list
-```
+See the [free skill previews](#try-the-tools-without-a-wallet) and [API catalog](https://tokenlens-ai.igor-3d2.workers.dev/.well-known/api-catalog).
 
 Start with the [free finalized transfer sample](https://tokenlens-ai.igor-3d2.workers.dev/samples/receipt.json). The request below asks for the price of listing eligible transfers in a public Base transaction. To compare a transfer with an invoice, add both `to` and `units`, where `"5000"` means 0.005 USDC.
 
