@@ -2,6 +2,8 @@
 
 Turn **public HTML into JSON** or **compare Base liquidity across four order sizes**. Each direct report costs **0.01 USDC on Base**. Preview results without a wallet. The remote MCP server also offers free coverage and 22 other paid tools.
 
+Browse [TokenLens on x402scan](https://www.x402scan.com/server/bb3d5f78-058f-4dcb-bd94-61f147d1a982) or [inspect the OpenAPI schema](https://tokenlens-ai.igor-3d2.workers.dev/openapi.json). Search for `tokenlens` and choose `POST /v1/extract` for release notes or `GET /v1/liquidity` for price impact.
+
 ## Try the tools without a wallet
 
 - [Postman collection](examples/TokenLens.postman_collection.json) · In Postman, choose **Import** and paste the [raw JSON URL](https://raw.githubusercontent.com/Collab-Homes/tokenlens-ai-mcp/main/examples/TokenLens.postman_collection.json) to inspect two saved reports, check WETH coverage and request unsigned Base Sepolia quotes. HTTP 402 is the expected price response.
