@@ -26,6 +26,8 @@ npx skills add Collab-Homes/tokenlens-ai-mcp --skill tokenlens-watchlist
 
 ## Start with one report
 
+[Preview a price with curl](#use-http-directly) for your own public HTML or a covered Base token. No wallet or SDK required.
+
 | Job | Inspect the result for free | Request a fresh report |
 | --- | --- | --- |
 | Track a new link or heading in release notes | [Extract JSON](https://tokenlens-ai.igor-3d2.workers.dev/samples/extract.json) | [Send public HTML](#compare-page-changes) with `tokenlens_extract` |
@@ -448,11 +450,35 @@ For paid tools, an unsigned call returns `isError: true` with an x402 v2 offer i
 
 ## Use HTTP directly
 
+Use plain curl in a POSIX shell. Both reports cost **0.01 USDC each on Base**. The commands below only inspect coverage and prices.
+
+### Extract a public release note
+
+Skip identical HTML snapshots locally. Send public HTML itself as JSON. TokenLens cannot fetch an arbitrary URL. Never include cookies, secrets or personal information.
+
 ```sh
-curl -i 'https://tokenlens-ai.igor-3d2.workers.dev/v1/liquidity?token=0x4200000000000000000000000000000000000006'
+curl -q -i -H 'Content-Type: application/json' --data-raw '{"html":"<h1>Release 2</h1><a href=\"https://example.org/docs\">Docs</a>"}' 'https://tokenlens-ai.igor-3d2.workers.dev/v1/extract'
 ```
 
-Expect HTTP 402 and a `PAYMENT-REQUIRED` header for a covered token. The other routes are `/v1/report` and `/v1/verdict`. HTTP 404 indicates insufficient coverage for a valid token. HTTP 503 indicates temporary unavailability.
+An empty POST or bare GET can also return HTTP 402. If you see `quoteOnly: true`, discard that preview and request a fresh price with a nonempty POST like the one above. Never sign a preview. After an approved purchase, [compare saved reports](#compare-page-changes) for the same document.
+
+### Check liquidity for a Base token
+
+First check WETH coverage for free. For another token, substitute the same Base contract address in both commands.
+
+```sh
+curl -q -sS 'https://tokenlens-ai.igor-3d2.workers.dev/v1/coverage?token=0x4200000000000000000000000000000000000006'
+```
+
+Continue only if the response reports `covered: true` for your token. Skip a refresh when the coverage block has not advanced since your last report.
+
+```sh
+curl -q -i 'https://tokenlens-ai.igor-3d2.workers.dev/v1/liquidity?token=0x4200000000000000000000000000000000000006'
+```
+
+HTTP 404 on the report indicates insufficient coverage for a valid token. On 429 or 503, treat coverage as unknown and stop. [Compare price impact between blocks](#liquidity-alerts) and review any fee tier change separately.
+
+For either report, expect HTTP 402 with a `PAYMENT-REQUIRED` header. Check the exact URL, Base network (`eip155:8453`), native USDC, recipient and amount (`10000` atomic units). Stop on a mismatch or wallet warning. For delivery, use the [single-purchase example](#authorize-one-direct-purchase) with explicit approval and the same input.
 
 ## Payment controls
 
