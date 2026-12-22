@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TokenLens AI · Compare two snapshots</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#102e37;background:#f6f8f5;font:16px/1.55 system-ui,sans-serif}main{max-width:1000px;margin:auto;padding:24px clamp(15px,4vw,48px)}
+header,nav,.row{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+header{border-bottom:1px solid #cdded8;padding-bottom:18px}header b{font-size:21px;letter-spacing:-1px}header b:before{content:'◉';margin-right:8px;color:#007364}
+small,.label{font:600 12px/1.5 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.06em;color:#436260}
+h1{font-size:clamp(30px,5vw,48px);line-height:1.06;letter-spacing:-.046em;margin:34px 0 12px}h2{font-size:22px;letter-spacing:-.03em;margin:0}p{margin:9px 0 18px;color:#38555e}
+nav{justify-content:flex-start;gap:6px;margin:26px 0 14px}button,a{font:inherit;color:#006052;font-weight:650}button{cursor:pointer;background:transparent;padding:9px 17px;border:1px solid #adbfba;border-radius:30px}button[aria-pressed=true],.cta{background:#103b42;color:white;border-color:#103b42}
+section{padding:clamp(16px,3vw,32px);background:white;border:1px solid #d1dfd7;border-radius:18px;box-shadow:0 5px 14px #123e3910}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:20px 0}article{background:#f2f5f4;padding:18px;border-radius:12px;overflow-wrap:anywhere}article b{display:block;font-size:25px;margin:7px 0}article em{display:block;background:#067568;height:8px;border-radius:6px;margin:14px 0}
+code{font:14px ui-monospace,monospace;overflow-wrap:anywhere}output{display:block;background:#def6e6;color:#115142;padding:16px;border-radius:10px;margin:16px 0;font-weight:630}input[type=range]{width:100%;accent-color:#007364;cursor:pointer}input[type=checkbox]{accent-color:#007364;width:17px;height:17px;vertical-align:middle}
+footer{padding:22px 0}.cta{padding:11px 18px;text-decoration:none;display:inline-block;border-radius:8px}footer p{font-size:14px}a:hover{text-decoration-thickness:2px}
+@media(max-width:550px){.grid{grid-template-columns:1fr}button{padding:8px 11px}small{font-size:11px}}
+</style>
+<main>
+<header><b>TokenLens AI</b><small>Free demo · No wallet</small></header>
+<h1>What changed since the last check?</h1>
+<p>Try two decisions an agent can make with saved data. Nothing here signs a payment.</p>
+<nav aria-label="Choose a demo"><button id="ex" aria-pressed="true" aria-controls="extract">Release notes</button><button id="li" aria-pressed="false" aria-controls="liquidity">WETH liquidity</button></nav>
+<section id="extract">
+<div class="row"><h2>Extract · HTML to JSON</h2><small>Synthetic example</small></div>
+<p>Compare two snapshots of a public release page. Keep the earlier report when the HTML is identical.</p>
+<div class="grid"><article><small>Earlier</small><b>Release 1</b><code>0 links</code></article><article><small>Latest</small><b id="release">Release 2</b><code id="link">+ example.org/v2</code></article></div>
+<label><input id="changed" type="checkbox" checked> Simulate a new release with a link</label>
+<output id="diff" aria-live="polite"></output>
+<div class="row"><code>POST /v1/extract</code><a href="https://github.com/Collab-Homes/tokenlens-ai-mcp#compare-page-changes" target="_blank" rel="noopener noreferrer">Build a release tracker ↗</a></div>
+</section>
+<section id="liquidity" hidden>
+<div class="row"><h2>Liquidity · WETH / USDC</h2><small>Base · 18 Dec 2026</small></div>
+<p>Compare the maximum absolute price change across order sizes against a 10 USDC quote in the same Uniswap v3 pool. One basis point (bp) is 0.01%.</p>
+<div class="grid"><article><small>Block 72,173,586</small><b>60.956 bps</b><em style="width:43.03%"></em>20:18 UTC</article><article><small>Block 72,211,178</small><b>141.673 bps</b><em></em>22:23 UTC</article></div>
+<label class="row" for="threshold">Alert when the increase reaches <strong id="level"></strong></label>
+<input id="threshold" type="range" min="5" max="150" step="5" value="50">
+<output id="alertResult" aria-live="polite"></output>
+<div class="row"><code>GET /v1/liquidity</code><a href="https://github.com/Collab-Homes/tokenlens-ai-mcp#liquidity-alerts" target="_blank" rel="noopener noreferrer">Build a liquidity alert ↗</a></div>
+<p>Historical samples for research. This comparison cannot predict trade execution.</p>
+</section>
+<footer><div class="row"><b>Fresh direct reports · 0.01 USDC each on Base</b><a class="cta" href="https://github.com/Collab-Homes/tokenlens-ai-mcp#start-with-one-report" target="_blank" rel="noopener noreferrer">View the free integration guide ↗</a></div><p>Offline demo. No purchase, wallet connection or tracking. Read the terms and approve each purchase separately. Stop if a wallet warning appears.</p></footer>
+</main>
+<script>
+const el=id=>document.getElementById(id)
+function select(showExtract){
+  el('ex').setAttribute('aria-pressed',String(showExtract))
+  el('li').setAttribute('aria-pressed',String(!showExtract))
+  el('extract').hidden=!showExtract
+  el('liquidity').hidden=showExtract
+}
+el('ex').onclick=()=>select(true)
+el('li').onclick=()=>select(false)
+function updatePage(){
+  const changed=el('changed').checked
+  el('release').textContent=changed?'Release 2':'Release 1'
+  el('link').textContent=changed?'+ example.org/v2':'0 links'
+  el('diff').textContent=changed?'Text changed · 1 link added · 0 removed':'Identical HTML · Skip the refresh'
+}
+function updateAlert(){
+  const threshold=Number(el('threshold').value)
+  const delta=(141673-60956)/1000
+  el('level').textContent=threshold+' bps'
+  el('alertResult').textContent='+'+delta+' bps · '+(delta>=threshold?'Flag for review':'Below threshold')
+}
+el('changed').onchange=updatePage
+el('threshold').oninput=updateAlert
+updatePage()
+updateAlert()
+</script>
+</html>

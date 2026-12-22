@@ -1,0 +1,88 @@
+{
+  "info": {
+    "name": "TokenLens AI | HTML to JSON and Base liquidity with x402",
+    "schema": "https://schema.getpostman.com/json/draft-07/collection/v2.1.0/collection.json",
+    "description": "Free, unsigned walkthrough. No keys, wallet or payment required. Requests 1 and 2 read free public samples. Requests 3–5 use the test Worker. A 402 with PAYMENT-REQUIRED is the expected price response for 4 and 5. The examples cannot sign or buy. Never add wallet secrets. A fresh direct report on Base costs 0.01 USDC per product. Check current terms before authorizing a purchase. [One purchase with explicit approval](https://github.com/Collab-Homes/tokenlens-ai-mcp#authorize-one-direct-purchase)."
+  },
+  "item": [
+    {
+      "name": "01 · Extract | Inspect a synthetic release page response",
+      "request": {
+        "auth": {
+          "type": "noauth"
+        },
+        "method": "GET",
+        "url": "https://tokenlens-ai.igor-3d2.workers.dev/samples/extract.json",
+        "description": "Expect HTTP 200. Inspect result.headings, links, text and truncated. A synthetic example illustrates the shape of the response.",
+        "header": []
+      },
+      "response": []
+    },
+    {
+      "name": "02 · Liquidity | Inspect historical WETH quotes",
+      "request": {
+        "auth": {
+          "type": "noauth"
+        },
+        "method": "GET",
+        "url": "https://tokenlens-ai.igor-3d2.workers.dev/samples/liquidity.json",
+        "description": "Expect HTTP 200. Compare priceChangeVs10Bps across four sizes and check source.block. Historical data for research only.",
+        "header": []
+      },
+      "response": []
+    },
+    {
+      "name": "03 · Coverage | Check WETH before requesting a price",
+      "request": {
+        "auth": {
+          "type": "noauth"
+        },
+        "method": "GET",
+        "url": "https://tokenlens-ai-sepolia.igor-3d2.workers.dev/v1/coverage?token=0x4200000000000000000000000000000000000006",
+        "description": "Expect HTTP 200. Market data comes from Base. Skip a liquidity quote if covered is false or coverage is unknown.",
+        "header": []
+      },
+      "response": []
+    },
+    {
+      "name": "04 · Extract | Preview a price on Base Sepolia",
+      "request": {
+        "auth": {
+          "type": "noauth"
+        },
+        "method": "POST",
+        "url": "https://tokenlens-ai-sepolia.igor-3d2.workers.dev/v1/extract",
+        "description": "Send only public HTML, up to 12,000 characters. Expect HTTP 402 with 0.001 test USDC on eip155:84532. Stop before signing.",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"html\": \"<h1>Release 2</h1><p>New documentation.</p><a href=\\\"https://example.org/docs\\\">Docs</a>\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "05 · Liquidity | Preview a WETH price on Base Sepolia",
+      "request": {
+        "auth": {
+          "type": "noauth"
+        },
+        "method": "GET",
+        "url": "https://tokenlens-ai-sepolia.igor-3d2.workers.dev/v1/liquidity?token=0x4200000000000000000000000000000000000006",
+        "description": "Expect HTTP 402 with 0.002 test USDC on eip155:84532 for a covered token. Stop before signing.",
+        "header": []
+      },
+      "response": []
+    }
+  ]
+}

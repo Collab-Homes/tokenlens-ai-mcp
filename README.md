@@ -2,6 +2,25 @@
 
 Turn **public HTML into JSON** or **compare Base liquidity across four order sizes**. Each direct report costs **0.01 USDC on Base**. Preview results without a wallet. The remote MCP server also offers free coverage and 22 other paid tools.
 
+## Try the tools without a wallet
+
+- [Postman collection](examples/TokenLens.postman_collection.json) · Import the JSON file to inspect two saved reports, check WETH coverage and request unsigned Base Sepolia quotes. HTTP 402 is the expected price response.
+- [Interactive demo](space/index.html) · Download the HTML and open it locally to compare a release and adjust a WETH alert. No external libraries or tracking.
+- [Track public page changes](skills/tokenlens-page-changes/SKILL.md) · [Compare liquidity and price impact](skills/tokenlens-watchlist/SKILL.md)
+
+Preview the available agent skills from this repository without installing them.
+
+```sh
+npx skills add Collab-Homes/tokenlens-ai-mcp --list
+```
+
+To install just one skill, choose the command for your task. Review the linked instructions above before installing. The skills stop before payment.
+
+```sh
+npx skills add Collab-Homes/tokenlens-ai-mcp --skill tokenlens-page-changes
+npx skills add Collab-Homes/tokenlens-ai-mcp --skill tokenlens-watchlist
+```
+
 ## Start with one report
 
 | Job | Inspect the result for free | Request a fresh report |
