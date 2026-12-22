@@ -1,5 +1,7 @@
 # TokenLens AI + AgentTools
 
+[![M8ven Score](https://m8ven.ai/badge/mcp/collab-homes-tokenlens-ai-mcp-9px9nm?v=96eda8a0fda9599a260e54b7ed0883dc)](https://m8ven.ai/mcp/collab-homes-tokenlens-ai-mcp-9px9nm?s=readme&mp=tqg6s0.iDlRkdOH5xlc0vAPu03UM6)
+
 Turn **public HTML into JSON** or **compare Base liquidity across four order sizes**. Each direct report costs **0.01 USDC on Base**. Preview results without a wallet. The remote MCP server also offers free coverage and 22 other paid tools.
 
 Browse [TokenLens on x402scan](https://www.x402scan.com/server/bb3d5f78-058f-4dcb-bd94-61f147d1a982) or [inspect the OpenAPI schema](https://tokenlens-ai.igor-3d2.workers.dev/openapi.json). Search for `tokenlens` and choose `POST /v1/extract` for release notes or `GET /v1/liquidity` for price impact.
@@ -495,3 +497,19 @@ TokenLens compares direct USDC pools at 0.01%, 0.05%, 0.30% and 1% fees. It pick
 AI ranks measured observations. The service renders figures from the quotes. Gas, token taxes, other exchanges and multi-hop routes are outside the analysis. These reports cannot establish fraud risk, sellability, future prices or guaranteed execution.
 
 This repository contains the remote server manifest, client configuration and integration examples. The hosted service runs separately.
+
+## Test the integration
+
+Use Node.js 22 or later. The [offline tests](tests/distribution.test.js) check the registry manifest, MCP configuration and Postman requests alongside the purchase examples. They require no dependencies or secrets.
+
+```sh
+node --test examples/*.test.mjs tests/distribution.test.js
+```
+
+The optional [Base Sepolia contract test](tests/mcp.test.js) calls all 25 tools once. It checks free coverage and compares each unsigned x402 offer with the test catalog, including the resource, USDC contract, recipient, amount and network. It does not verify paid delivery. Run it manually when validating a change.
+
+```sh
+TOKENLENS_SEPOLIA=1 node --test tests/mcp.test.js
+```
+
+On PowerShell, set `$env:TOKENLENS_SEPOLIA='1'` before running `node --test tests/mcp.test.js`.
