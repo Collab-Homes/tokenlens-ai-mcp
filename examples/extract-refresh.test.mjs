@@ -6,7 +6,7 @@ const html = '<h1>Release 2</h1>'
 const plan = planRefresh('', html)
 const terms = { scheme: 'exact', extra: { name: 'USD Coin', version: '2' }, maxTimeoutSeconds: 300, network: plan.network, asset: plan.asset, payTo: plan.payTo, amount: plan.units }
 const required = { x402Version: 2, resource: { url: plan.url }, accepts: [terms] }
-const quote = () => new Response(null, { status: 402, headers: {
+const quote = () => Response.json(required, { status: 402, headers: {
   'payment-required': Buffer.from(JSON.stringify(required)).toString('base64')
 } })
 
@@ -25,6 +25,21 @@ test('reject unexpected payment terms before approval', () => {
   }
   assert.throws(() => checkOffer(plan, { ...required, resource: { url: 'https://example.org' } }))
   assert.throws(() => checkOffer(plan, { ...required, accepts: [terms, terms] }))
+})
+
+test('a discovery preview with matching payment terms never reaches approval', async t => {
+  const approve = t.mock.fn(() => false)
+  const request = t.mock.method(globalThis, 'fetch', () => quote())
+  for (const header of [true, false]) {
+    const headers = quote().headers
+    if (header) headers.set('x-tokenlens-quote-only', 'true')
+    request.mock.mockImplementation(() => header
+      ? new Response(null, { status: 402, headers })
+      : Response.json({ quoteOnly: true }, { status: 402, headers }))
+    await assert.rejects(refresh('', html, { client: {}, approve }), /Discovery preview/)
+  }
+  assert.equal(request.mock.callCount(), 2)
+  assert.equal(approve.mock.callCount(), 0)
 })
 
 test('a declined or missing approval stops at the price', async t => {

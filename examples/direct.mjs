@@ -40,6 +40,13 @@ export async function requestOnce(plan, input, client, approve, validate) {
   })
   const response = await send()
   assert.equal(response.status, 402, 'No offer. Stop.')
+  // Discovery previews can carry the same PAYMENT-REQUIRED terms as a report.
+  const preview = 'Discovery preview only. Supply the complete input and request a new quote.'
+  assert(!response.headers.has('x-tokenlens-quote-only'), preview)
+  if (response.headers.get('content-type')?.includes('application/json')) {
+    const details = await response.json()
+    assert(!details.quoteOnly, preview)
+  }
   const required = JSON.parse(Buffer.from(response.headers.get('payment-required'), 'base64').toString())
   checkOffer(plan, required)
   const terms = { url: plan.url, network: plan.network, units: plan.units, payTo: plan.payTo, asset: plan.asset }

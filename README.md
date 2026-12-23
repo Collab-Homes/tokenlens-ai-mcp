@@ -30,6 +30,8 @@ npx skills add Collab-Homes/tokenlens-ai-mcp --skill tokenlens-watchlist
 
 [Preview a price with curl](#use-http-directly) for your own public HTML or a covered Base token. No wallet or SDK required.
 
+**Received a 402 on an empty request?** Check for `X-TokenLens-Quote-Only: true` or `quoteOnly: true` in the JSON. Stop before approval even if the price looks right. [Build a request from your HTML](#prepare-a-release-note-locally) or [check a token before quoting](#check-liquidity-for-a-base-token). Request a fresh quote for that exact input.
+
 | Job | Inspect the result for free | Request a fresh report |
 | --- | --- | --- |
 | Track a new link or heading in release notes | [Extract JSON](https://tokenlens-ai.igor-3d2.workers.dev/samples/extract.json) | [Send public HTML](#compare-page-changes) with `tokenlens_extract` |
@@ -53,6 +55,22 @@ console.log(await refresh('<h1>v1</h1>', '<h1>v2</h1>'))
 // Liquidity first checks free coverage for WETH on Base.
 console.log(await refreshLiquidity('0x4200000000000000000000000000000000000006'))
 ```
+
+### Prepare a release note locally
+
+Run this offline from the repository root with Node.js 22+. Replace the two strings with successive versions of the same public release note. No file upload, network request or wallet access occurs.
+
+```sh
+node --input-type=module -e '
+  import { planRefresh } from "./examples/extract-refresh.mjs"
+  const before = "<h1>Release 1</h1>"
+  const after = "<h1>Release 2</h1><p>New documentation.</p>"
+  const plan = planRefresh(before, after)
+  console.log(plan.action === "skip" ? plan.reason : plan.body)
+'
+```
+
+If the result is `identical_html`, keep your saved report. Otherwise, use the printed JSON as the entire [Extract POST body](#extract-a-public-release-note) with `Content-Type: application/json`. Send only public content. After delivery, [compare the two saved reports](#compare-page-changes).
 
 ## Authorize one direct purchase
 
