@@ -29,11 +29,21 @@ export async function refresh(previous, current, { sepolia = false, client, appr
 if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {
   const args = process.argv.slice(2)
   const quote = args[0] === '--quote-sepolia'
-  if (quote) args.shift()
+  const bodyOnly = args[0] === '--body'
+  if (quote || bodyOnly) args.shift()
+  assert(!args.some(arg => arg.startsWith('--')), 'Choose one mode and use paths such as ./before.html')
+  if (bodyOnly) assert.equal(args.length, 2, 'Usage: node examples/extract-refresh.mjs --body before.html after.html')
   assert(!args.length || args.length === 2, 'Supply two public HTML files or omit both')
   const [a, b] = args.length ? await Promise.all(args.map(p => readFile(p, 'utf8'))) :
     ['<h1>Release 1</h1>', '<h1>Release 2</h1><a href="https://example.org/docs">Docs</a>']
   const plan = planRefresh(a, b, { sepolia: quote })
   const { body, ...summary } = plan
-  console.log(quote ? await refresh(a, b, { sepolia: true }) : summary)
+  if (!bodyOnly) {
+    console.log(quote ? await refresh(a, b, { sepolia: true }) : summary)
+  } else if (plan.action === 'skip') {
+    console.error(plan.reason)
+    process.exitCode = 2
+  } else {
+    process.stdout.write(body)
+  }
 }

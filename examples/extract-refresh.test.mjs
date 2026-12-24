@@ -1,8 +1,38 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { planRefresh, refresh, checkOffer } from './extract-refresh.mjs'
+import { spawnSync } from 'node:child_process'
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 
 const html = '<h1>Release 2</h1>'
+
+test('offline --body emits only the validated POST body and stops on unchanged or invalid input', t => {
+  const dir = mkdtempSync(join(tmpdir(), 'tokenlens-body-'))
+  t.after(() => rmSync(dir, { recursive: true, force: true }))
+  const previous = join(dir, 'before.html')
+  const current = join(dir, 'after.html')
+  const cli = fileURLToPath(new URL('./extract-refresh.mjs', import.meta.url))
+  const run = (...args) => spawnSync(process.execPath, [cli, '--body', ...args], { encoding: 'utf8', timeout: 10000 })
+  const next = '<h1>Versão "3"</h1>\n<p>Atualização</p>'
+  writeFileSync(previous, html)
+  writeFileSync(current, next)
+  const result = run(previous, current)
+  assert.equal(result.status, 0)
+  assert.equal(result.stdout, planRefresh(html, next).body)
+  const same = run(current, current)
+  assert.equal(same.status, 2)
+  assert.equal(same.stdout, '')
+  assert.match(same.stderr, /identical_html/)
+  writeFileSync(current, 'a'.repeat(12001))
+  for (const args of [[], [previous, current], ['--quote-sepolia', previous, current]]) {
+    const invalid = run(...args)
+    assert.equal(invalid.status, 1)
+    assert.equal(invalid.stdout, '')
+  }
+})
 const plan = planRefresh('', html)
 const terms = { scheme: 'exact', extra: { name: 'USD Coin', version: '2' }, maxTimeoutSeconds: 300, network: plan.network, asset: plan.asset, payTo: plan.payTo, amount: plan.units }
 const required = { x402Version: 2, resource: { url: plan.url }, accepts: [terms] }

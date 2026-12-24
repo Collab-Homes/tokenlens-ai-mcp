@@ -58,6 +58,14 @@ console.log(await refreshLiquidity('0x4200000000000000000000000000000000000006')
 
 ### Prepare a release note locally
 
+**Already have two public HTML files?** From the repository root, use Node.js 22+ to build the exact JSON for `POST /v1/extract` offline. Use two UTF-8 snapshots of the same page. Remove private data first.
+
+```sh
+node examples/extract-refresh.mjs --body before.html after.html
+```
+
+On success, copy stdout into a raw JSON body with `Content-Type: application/json`. For example, a new heading produces `{"html":"<h1>Release 2</h1>"}`. Only the new HTML goes in the body. Identical files produce exit code 2 and no body. **Stop on any nonzero exit or empty output.** Review the JSON before requesting a quote. This command never contacts a server or opens a wallet.
+
 Run this offline from the repository root with Node.js 22+. Replace the two strings with successive versions of the same public release note. No file upload, network request or wallet access occurs.
 
 ```sh
