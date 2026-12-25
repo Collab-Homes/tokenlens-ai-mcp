@@ -275,7 +275,9 @@ node examples/agent402.mjs extract
 node examples/agent402.mjs liquidity
 ```
 
-The [seller index](https://agent402.tools/api/index?seller=tokenlens-ai.igor-3d2.workers.dev) reports `executeViaCallableNow` and `executeViaLane` per route. An initial listing can be callable while `routerDispatchEligible` is false. Search order changes. A null rank means the route was outside the returned results. A null price means unknown.
+Check `sellerIndex` and `searchStatus` separately. If the [seller index](https://agent402.tools/api/index?seller=tokenlens-ai.igor-3d2.workers.dev) returns HTTP 404, the lookup still shows the direct Base catalog price and sample. A null `callableNow` means routing is unknown. A null rank with a successful search means the route was outside the returned results. The index reports `executeViaCallableNow` and `executeViaLane` per route. An initial listing can be callable while `routerDispatchEligible` is false. Search rank alone cannot confirm routing.
+
+For a direct workflow, [compare two public HTML files locally](#prepare-a-release-note-locally) or [compare liquidity between blocks](#liquidity-alerts). [Start with one report](#start-with-one-report) and check the current terms before any payment. This lookup never purchases a report or switches providers.
 
 Agent402 buyers must opt in to external sellers with `include: "external"`. The router can select another provider and charge its own price. To choose TokenLens specifically, use its [direct API](https://tokenlens-ai.igor-3d2.workers.dev/agents.md) or [MCP server](#connect-an-mcp-client). Confirm the current payment terms before authorizing a purchase. See [Agent402 routing](https://agent402.tools/docs/Calling-the-Router).
 
