@@ -494,6 +494,14 @@ An empty POST or bare GET can also return HTTP 402. If you see `quoteOnly: true`
 
 ### Check liquidity for a Base token
 
+**Prepare both URLs offline** with one Base token contract. Replace the WETH address below with your token. A symbol such as WETH, the zero address, USDC or extra query parameters will fail validation.
+
+```sh
+node examples/liquidity-refresh.mjs --plan 0x4200000000000000000000000000000000000006
+```
+
+This command checks the address format and prints URLs without contacting a server. It cannot confirm the network or whether the address is a contract. Verify both independently. Request `coverageUrl` first. Use `quoteUrlIfCovered` only when coverage is true for that token and the block is newer than your saved baseline, if any. Review the new quote before authorizing a payment. [Compare the two saved reports locally](#liquidity-alerts).
+
 First check WETH coverage for free. For another token, substitute the same Base contract address in both commands.
 
 ```sh

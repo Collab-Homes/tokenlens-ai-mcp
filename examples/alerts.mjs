@@ -13,11 +13,15 @@ export function evaluateAlert(first, second, threshold = 50) {
   }
 }
 
-export async function coverage(token, sepolia = false) {
-  assert(/^0x[0-9a-f]{40}$/i.test(token) && !/^0x0{40}$/i.test(token) &&
+export function coverageUrl(token, sepolia = false) {
+  assert(typeof token === 'string' && /^0x[0-9a-f]{40}$/i.test(token) && !/^0x0{40}$/i.test(token) &&
     token.toLowerCase() !== '0x833589fcd6edb6e08f4c7c32d4f71b54bda02913', 'Use a Base token other than USDC')
   const host = sepolia ? 'tokenlens-ai-sepolia' : 'tokenlens-ai'
-  const r = await fetch('https://' + host + '.igor-3d2.workers.dev/v1/coverage?token=' + token, {
+  return 'https://' + host + '.igor-3d2.workers.dev/v1/coverage?token=' + token.toLowerCase()
+}
+
+export async function coverage(token, sepolia = false) {
+  const r = await fetch(coverageUrl(token, sepolia), {
     redirect: 'error', credentials: 'omit', signal: AbortSignal.timeout(20000)
   })
   assert.equal(r.status, 200, 'Coverage unknown')

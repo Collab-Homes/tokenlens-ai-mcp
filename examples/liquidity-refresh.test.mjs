@@ -3,7 +3,7 @@ import test from 'node:test'
 import { readFile } from 'node:fs/promises'
 import { evaluateAlert } from './alerts.mjs'
 import { parseReport } from './compare.mjs'
-import { refreshLiquidity } from './liquidity-refresh.mjs'
+import { planLiquidity, refreshLiquidity } from './liquidity-refresh.mjs'
 
 const [report, same, later, other] = JSON.parse(await readFile(new URL('alert-samples.json', import.meta.url)))
 const { token, block } = report.source
@@ -66,4 +66,23 @@ test('simulated delivery checks the token and never retries after payment', asyn
   response = { ...report, source: { ...report.source, token: '0x' + 'a'.repeat(40) } }
   await assert.rejects(run(), /Outcome unclear/)
   assert.equal(paid, 2)
+})
+
+test('offline plan uses one Base contract for coverage and the conditional quote', t => {
+  const network = t.mock.method(globalThis, 'fetch', () => assert.fail('Unexpected request'))
+  const contract = '0xcBb7C0000ab88B473b1f5aFD9ef808440eed33bf'
+  const { coverageUrl, plan } = planLiquidity(contract)
+  assert.equal(plan.url, url.replace(token, contract.toLowerCase()))
+  assert.equal(coverageUrl, plan.url.replace('/liquidity', '/coverage'))
+  assert.equal(plan.network, 'eip155:8453')
+  assert.equal(network.mock.callCount(), 0)
+})
+
+test('invalid input stops before coverage or approval', async t => {
+  const network = t.mock.method(globalThis, 'fetch', () => assert.fail('Unexpected request'))
+  for (const value of ['WETH', '', '0x' + '0'.repeat(40), terms.asset, token + '&token=' + token, [token]]) {
+    assert.throws(() => planLiquidity(value), /Use a Base token/)
+    await assert.rejects(refreshLiquidity(value), /Use a Base token/)
+  }
+  assert.equal(network.mock.callCount(), 0)
 })
