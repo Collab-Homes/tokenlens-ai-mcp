@@ -19,6 +19,9 @@ test('offline --body emits only the validated POST body and stops on unchanged o
   const next = '<h1>Versão "3"</h1>\n<p>Atualização</p>'
   writeFileSync(previous, html)
   writeFileSync(current, next)
+  const first = run(current)
+  assert.equal(first.status, 0)
+  assert.equal(first.stdout, JSON.stringify({ html: next }))
   const result = run(previous, current)
   assert.equal(result.status, 0)
   assert.equal(result.stdout, planRefresh(html, next).body)
@@ -26,8 +29,12 @@ test('offline --body emits only the validated POST body and stops on unchanged o
   assert.equal(same.status, 2)
   assert.equal(same.stdout, '')
   assert.match(same.stderr, /identical_html/)
+  writeFileSync(current, '')
+  const empty = run(current)
+  assert.equal(empty.status, 1)
+  assert.equal(empty.stdout, '')
   writeFileSync(current, 'a'.repeat(12001))
-  for (const args of [[], [previous, current], ['--quote-sepolia', previous, current]]) {
+  for (const args of [[], [current], [previous, current], [previous, previous, previous], ['--quote-sepolia', previous]]) {
     const invalid = run(...args)
     assert.equal(invalid.status, 1)
     assert.equal(invalid.stdout, '')

@@ -32,11 +32,13 @@ if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) 
   const bodyOnly = args[0] === '--body'
   if (quote || bodyOnly) args.shift()
   assert(!args.some(arg => arg.startsWith('--')), 'Choose one mode and use paths such as ./before.html')
-  if (bodyOnly) assert.equal(args.length, 2, 'Usage: node examples/extract-refresh.mjs --body before.html after.html')
-  assert(!args.length || args.length === 2, 'Supply two public HTML files or omit both')
-  const [a, b] = args.length ? await Promise.all(args.map(p => readFile(p, 'utf8'))) :
+  if (bodyOnly) assert(args.length === 1 || args.length === 2, 'Usage: node examples/extract-refresh.mjs --body [before.html] current.html')
+  else assert(!args.length || args.length === 2, 'Supply two public HTML files or omit both')
+  const files = args.length ? await Promise.all(args.map(p => readFile(p, 'utf8'))) :
     ['<h1>Release 1</h1>', '<h1>Release 2</h1><a href="https://example.org/docs">Docs</a>']
-  const plan = planRefresh(a, b, { sepolia: quote })
+  const first = files.length === 1
+  if (first) assert(files[0].trim(), 'Supply nonempty public HTML')
+  const plan = planRefresh(first ? '' : files[0], files.at(-1), { sepolia: quote })
   const { body, ...summary } = plan
   if (!bodyOnly) {
     console.log(quote ? await refresh(a, b, { sepolia: true }) : summary)
