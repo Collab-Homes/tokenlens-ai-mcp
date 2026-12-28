@@ -28,7 +28,11 @@ export async function lookup(task, request = fetch) {
         const tool = data.tools.find(t => t.paid && t.route === path)
         return { status: tool ? 'listed' : 'route absent', tool }
       }).catch(e => ({ status: 'unavailable: ' + e.message })),
-    read(router).then(data => {
+    read(router).catch(error => {
+      // Only retry the free ranking lookup. Never replay a purchase.
+      if (error.name !== 'TimeoutError') throw error
+      return read(router)
+    }).then(data => {
       assert(Array.isArray(data.results), 'Invalid search response')
       const at = data.results.findIndex(t => t.url === origin + path)
       return { status: 'ok', rank: at < 0 ? null : at + 1, count: data.results.length }

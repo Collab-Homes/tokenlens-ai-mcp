@@ -281,6 +281,8 @@ node examples/agent402.mjs extract
 node examples/agent402.mjs liquidity
 ```
 
+If the free ranking search times out after 15 seconds, the example retries that search once. If both attempts time out, `searchStatus` shows the error and the rank stays unknown. You can still use the direct catalog price and sample when available. This retry applies only to the public search. Never repeat a signed request based on a search error.
+
 Check `sellerIndex` and `searchStatus` separately. If the [seller index](https://agent402.tools/api/index?seller=tokenlens-ai.igor-3d2.workers.dev) returns HTTP 404, the lookup still shows the direct Base catalog price and sample. A null `callableNow` means routing is unknown. A null rank with a successful search means the route was outside the returned results. The index reports `executeViaCallableNow` and `executeViaLane` per route. An initial listing can be callable while `routerDispatchEligible` is false. Search rank alone cannot confirm routing.
 
 For a direct workflow, [compare two public HTML files locally](#prepare-a-release-note-locally) or [compare liquidity between blocks](#liquidity-alerts). [Start with one report](#start-with-one-report) and check the current terms before any payment. This lookup never purchases a report or switches providers.

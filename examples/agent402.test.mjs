@@ -39,3 +39,23 @@ test('ignores a foreign index record and rejects a non-Base catalog', async () =
   assert.equal(result.rankInResults, 1)
   await assert.rejects(lookup('extract', stub(foreign(), search(), { ...catalog, network: 'eip155:84532' })), /8453/)
 })
+
+test('a slow ranking lookup retries once without repeating the index or catalog', async () => {
+  for (const recover of [true, false]) {
+    const calls = []
+    const result = await lookup('extract', async (input, options) => {
+      const path = new URL(input).pathname
+      calls.push(path)
+      assert.equal(options.method ?? 'GET', 'GET')
+      if (path === '/products.json') return Response.json(catalog)
+      if (path === '/api/index') return Response.json({ origin, tools: [] })
+      assert.equal(path, '/api/route')
+      if (!recover || calls.filter(p => p === path).length === 1) throw new DOMException('slow', 'TimeoutError')
+      return Response.json({ results: [{ url: origin + '/v1/extract' }] })
+    })
+    assert.deepEqual(calls.sort(), ['/api/index', '/api/route', '/api/route', '/products.json'])
+    assert.equal(result.directUSDC, '0.01')
+    assert.equal(result.rankInResults, recover ? 1 : null)
+    assert.equal(result.searchStatus, recover ? 'ok' : 'unavailable: slow')
+  }
+})
