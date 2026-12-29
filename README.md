@@ -70,6 +70,23 @@ Run `node examples/watch-pages.mjs pages.json` with public HTML you already coll
 
 Output includes the public HTML in each proposed POST body. Review it locally. The estimate uses raw USDC units and excludes fees. [Request a fresh quote](#compare-page-changes) for each selected document before deciding whether to buy. Compare the result with each page's own prior report. Keep the previous snapshot for deferred or interrupted jobs.
 
+### Export one planned Extract request
+
+Save the JSON above as `pages.json`. Use the first command to review the plan. Choose one of the two export formats for the same snapshot. All commands run offline.
+
+```sh
+node examples/watch-pages.mjs pages.json
+node examples/watch-pages.mjs pages.json --body 0
+node examples/watch-pages.mjs pages.json --mcp 0
+```
+
+The index starts at zero in `requests`, after grouping copies and applying your limit. Keep the manifest unchanged between review and export. The example produces one request for both pages.
+
+- **HTTP** · Use the raw `--body` output as the entire JSON body of [POST /v1/extract](#extract-a-public-release-note). For this example it is `{"html":"<h1>v2</h1>"}`. Do not wrap it in quotes.
+- **MCP** · Use the `--mcp` output as [tools/call parameters](#connect-an-mcp-client) with automatic payments disabled. It contains `name` and `arguments`.
+
+Keep the full plan private. The exports omit local IDs and previous snapshots. Inspect the current HTML for private data before sending. Stop on empty output or a nonzero exit. Review one fresh quote before authorizing anything. The export does not track spending across runs. After delivery, reuse the single result for both mirrors and compare each with its own previous report.
+
 ## Try the tools without a wallet
 
 - [Postman collection](examples/TokenLens.postman_collection.json) · In Postman, choose **Import** and paste the [raw JSON URL](https://raw.githubusercontent.com/Collab-Homes/tokenlens-ai-mcp/main/examples/TokenLens.postman_collection.json) to inspect two saved reports, check WETH coverage and request unsigned Base Sepolia quotes. HTTP 402 is the expected price response.
@@ -94,7 +111,7 @@ npx skills add Collab-Homes/tokenlens-ai-mcp --skill tokenlens-watchlist
 
 [Preview a price with curl](#use-http-directly) for your own public HTML or a covered Base token. No wallet or SDK required.
 
-**Received a 402 on an empty request?** Check for `X-TokenLens-Quote-Only: true` or `quoteOnly: true` in the JSON. Stop before approval even if the price looks right. [Build a request from your HTML](#prepare-a-release-note-locally) or [check a token before quoting](#check-liquidity-for-a-base-token). Request a fresh quote for that exact input.
+**Received a 402 on an empty request?** Check for `X-TokenLens-Quote-Only: true` or `quoteOnly: true` in the JSON. Stop before approval even if the price looks right. [Build a request from your HTML](#prepare-a-release-note-locally) or [check a token before quoting](#check-liquidity-for-a-base-token). For a batch, [export just one HTTP body or MCP call](#export-one-planned-extract-request). Request a fresh quote for that exact input.
 
 | Job | Inspect the result for free | Request a fresh report |
 | --- | --- | --- |

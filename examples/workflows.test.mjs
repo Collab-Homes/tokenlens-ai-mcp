@@ -157,3 +157,31 @@ test('offline daily CLI accepts saved results, refuses missing history and keeps
   assert.equal(readFileSync(previous, 'utf8'), one.stdout)
   assert.equal(JSON.parse(readFileSync(orders, 'utf8')).orders[0].orderId, 'B')
 })
+
+test('export exactly one planned Extract input without local IDs, stale HTML or deferred pages', t => {
+  const folder = mkdtempSync(join(tmpdir(), 'tokenlens-batch-'))
+  t.after(() => rmSync(folder, { recursive: true, force: true }))
+  const cli = fileURLToPath(new URL('./watch-pages.mjs', import.meta.url))
+  const file = join(folder, 'pages.json')
+  const run = (...args) => spawnSync(process.execPath, [cli, file, ...args], { encoding: 'utf8', timeout: 10000 })
+  const html = '<h1>Versão "2"</h1>\n<p>A & B</p>'
+  const pages = [html, html, 'old', 'later'].map((current, i) => ({ id: 'internal-' + i, previous: 'old', current }))
+  const save = limit => writeFileSync(file, '\uFEFF' + JSON.stringify({ limit, pages }))
+  save(1)
+  const batch = JSON.parse(run().stdout)
+  assert.deepEqual(batch.requests[0].ids, ['internal-0', 'internal-1'])
+  const body = run('--body', '0')
+  assert.equal(body.status, 0)
+  assert.equal(body.stdout, JSON.stringify({ html }))
+  assert.equal(body.stdout, batch.requests[0].plan.body)
+  assert.deepEqual(JSON.parse(run('--mcp', '0').stdout), { name: 'tokenlens_extract', arguments: { html } })
+  for (const args of [['--body', '1'], ['--mcp', '-1'], ['--body'], ['--invalid', '0']]) {
+    const bad = run(...args)
+    assert.notEqual(bad.status, 0)
+    assert.equal(bad.stdout, '')
+  }
+  save(0)
+  const limited = run('--mcp', '0')
+  assert.notEqual(limited.status, 0)
+  assert.equal(limited.stdout, '')
+})

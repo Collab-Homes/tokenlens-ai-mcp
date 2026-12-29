@@ -36,6 +36,20 @@ if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) 
     { id: 'guide', previous, current: previous },
     { id: 'status', previous: '', current: '<p>Maintenance</p>' }
   ] }
-  const manifest = process.argv[2] ? JSON.parse(await readFile(process.argv[2], 'utf8')) : example
-  console.log(JSON.stringify(planBatch(manifest), null, 2))
+  const [file, mode, selection, ...extra] = process.argv.slice(2)
+  const select = mode === '--body' || mode === '--mcp'
+  assert(!file?.startsWith('--') && !extra.length && (mode === undefined ||
+    (select && typeof selection === 'string' && /^(0|[1-9][0-9]*)$/.test(selection))),
+    'Usage: node examples/watch-pages.mjs [pages.json [--body INDEX | --mcp INDEX]]')
+  const manifest = file ? JSON.parse((await readFile(file, 'utf8')).replace(/^\uFEFF/, '')) : example
+  const batch = planBatch(manifest)
+  if (!select) {
+    console.log(JSON.stringify(batch, null, 2))
+  } else {
+    const selected = batch.requests[Number(selection)]
+    assert(selected, 'No planned request at this index. Check unchanged pages, duplicates and your limit.')
+    const { body } = selected.plan
+    process.stdout.write(mode === '--body' ? body :
+      JSON.stringify({ name: 'tokenlens_extract', arguments: JSON.parse(body) }))
+  }
 }
