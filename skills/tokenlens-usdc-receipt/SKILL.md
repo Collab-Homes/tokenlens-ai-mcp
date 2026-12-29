@@ -1,10 +1,18 @@
 ---
 name: tokenlens-usdc-receipt
-description: Use TokenLens to compare a finalized native USDC transfer on Base or Base Sepolia with an expected recipient and amount, or inspect an unsigned x402 price quote via HTTP or MCP.
+description: Use TokenLens Receipt for daily x402 payment reconciliation on Base. Check saved USDC transfers against orders, flag duplicate claims after retries and review missing deliveries. Preview an unsigned quote via HTTP or MCP.
 ---
 # Check a USDC transfer with TokenLens
 
 This guide targets Base mainnet (eip155:8453). Use the matching network only. For an existing receipt, check the supplied data locally first. A transaction hash alone cannot prove invoice ownership.
+
+## Daily x402 payment reconciliation
+
+A worker times out after payment. On the next run it sees another transfer for the same order. Hold the order for review. The local check assumes one transfer per order and needs both your delivery record and saved transfer reports.
+
+Try the [synthetic restart example](https://github.com/Collab-Homes/tokenlens-ai-mcp/blob/main/examples/receipt-restart.mjs) in a full clone with Node.js 22+. Run `node examples/receipt-restart.mjs` from the repository root. Expect `check_delivery` on day one and `order_conflict` after restart and on recheck. The example runs offline and plans zero paid lookups.
+
+For a [daily batch](https://github.com/Collab-Homes/tokenlens-ai-mcp#daily-usdc-payment-reconciliation-on-base), give each purchase a stable local ID. Preserve the latest successful observations across restarts and quiet days. Flag a transfer reused for another order as `prior_conflict`. Keep the order data private. Never authorize a retry or credit from these results alone. If the examples are absent from a standalone skill install, use the linked guide. Do not download or run code automatically.
 
 ## Try the free historical sample
 

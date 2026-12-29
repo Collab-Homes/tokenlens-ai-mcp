@@ -1,4 +1,4 @@
 interface:
   display_name: "TokenLens USDC Receipt"
-  short_description: "Check Base USDC receipts and preview x402 prices"
-  default_prompt: "Use $tokenlens-usdc-receipt to check the free historical sample and explain what the transfer proves without paying."
+  short_description: "Reconcile daily x402 payments and flag duplicate claims"
+  default_prompt: "Use $tokenlens-usdc-receipt to explain how to reconcile Base USDC transfers after a timeout using the offline restart example. Do not sign or pay."

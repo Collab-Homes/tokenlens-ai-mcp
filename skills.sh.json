@@ -17,7 +17,7 @@
     },
     {
       "title": "USDC receipts",
-      "description": "Match a finalized Base transfer to an amount and recipient.",
+      "description": "Reconcile daily x402 payments on Base. Check saved USDC receipts for duplicate claims and missing deliveries.",
       "skills": [
         "tokenlens-usdc-receipt"
       ]

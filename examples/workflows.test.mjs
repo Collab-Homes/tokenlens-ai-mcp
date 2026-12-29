@@ -245,3 +245,13 @@ test('an HTTP error cannot become delivery even when the server reports settleme
   }
   assert.equal(calls.mock.callCount(), 8)
 })
+
+test('offline restart example keeps both synthetic claims on hold', () => {
+  const script = fileURLToPath(new URL('./receipt-restart.mjs', import.meta.url))
+  const result = spawnSync(process.execPath, [script], { encoding: 'utf8' })
+  assert.equal(result.status, 0, result.stderr)
+  assert.deepEqual(JSON.parse(result.stdout), {
+    synthetic: true, afterTimeout: 'check_delivery', afterRestart: 'order_conflict',
+    originalOnRecheck: 'order_conflict', transferEvents: 2, plannedLookups: 0
+  })
+})

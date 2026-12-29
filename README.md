@@ -28,6 +28,8 @@ node examples/payment-walkthrough.mjs
 
 ## Daily USDC payment reconciliation on Base
 
+**Can a restart hide a second payment?** Run `node examples/receipt-restart.mjs` from a clone with Node.js 22+. This [synthetic example](examples/receipt-restart.mjs) carries a saved observation into the next run. Expect `check_delivery` after a timeout and `order_conflict` when a different transfer appears for the same order. Rechecking the first transfer keeps the alert. No network, wallet or spending required. [Share a fictional case your agent needs to handle](https://github.com/Collab-Homes/tokenlens-ai-mcp/issues/new?template=recurring-workflow.yml).
+
 **Has this transfer already been used for another order?** Run the [two-day demo](examples/daily-receipts.mjs) in Node.js 22+ from a clone. It uses a [saved public Receipt sample](examples/public-demo-orders.json) and fictional orders. No wallet, API key or network request is needed.
 
 ```sh
