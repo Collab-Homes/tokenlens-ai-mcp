@@ -10,6 +10,7 @@ export function dailyReview(rows, prior, limit = 0) {
   if (!Array.isArray(prior)) throw Error('Supply previous observations or an explicit empty array on day one')
   if (!Number.isSafeInteger(limit) || limit < 0) throw Error('Use a nonnegative integer lookup limit')
   const history = new Map()
+  const eventsByOrder = new Map()
   function remember(eventKey, id) {
     if (typeof eventKey !== 'string' || !event.test(eventKey) ||
         !Number.isSafeInteger(Number(eventKey.split(':')[2])) || !orderId(id)) {
@@ -18,6 +19,8 @@ export function dailyReview(rows, prior, limit = 0) {
     const key = eventKey.toLowerCase()
     if (!history.has(key)) history.set(key, new Set())
     history.get(key).add(id)
+    if (!eventsByOrder.has(id)) eventsByOrder.set(id, new Set())
+    eventsByOrder.get(id).add(key)
   }
   for (const entry of prior) remember(entry?.eventKey, entry?.orderId)
 
@@ -35,15 +38,18 @@ export function dailyReview(rows, prior, limit = 0) {
   const checks = results.map(({ index, action, eventKey }) => {
     const { orderId, tx } = rows[index]
     const check = { orderId, action }
+    const previous = eventsByOrder.get(orderId)
     if (eventKey) {
       check.eventKey = eventKey
       const past = history.get(eventKey)
       if (past && (past.size > 1 || !past.has(orderId))) check.action = 'prior_conflict'
+      else if (previous && (previous.size > 1 || !previous.has(eventKey))) check.action = 'order_conflict'
       else if (past) check.seenBefore = true
     }
     if (action === 'missing_report') {
       const hash = tx.toLowerCase()
       if (saved.has(hash)) check.action = 'inspect_saved_report'
+      else if (previous) check.action = 'inspect_order_history'
       else {
         if (!missing.has(hash)) missing.set(hash, [])
         missing.get(hash).push(index)

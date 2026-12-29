@@ -104,6 +104,29 @@ test('daily checks remember conflicts across quiet days without treating the sam
   assert.equal(dailyReview([{ ...a, orderId: 'C', report: other }], claim.observations).checks[0].action, 'check_delivery')
 })
 
+test('two transfer events on one order stay disputed across daily reviews', () => {
+  const first = { ...row, orderId: 'A', delivered: true }
+  const original = dailyReview([first], [])
+  const nextTx = '0x' + 'd'.repeat(64)
+  const another = { ...first, tx: nextTx, report: { ...report, source: { ...source, tx: nextTx } } }
+  const newer = dailyReview([another], original.observations)
+  assert.equal(newer.checks[0].action, 'order_conflict')
+  assert.equal(newer.observations.length, 2)
+  for (const input of [first, another]) {
+    const replay = dailyReview([input], dailyReview([], newer.observations).observations)
+    assert.equal(replay.checks[0].action, 'order_conflict')
+    assert.deepEqual(replay.observations, newer.observations)
+    assert.deepEqual(replay.quotes, [])
+  }
+  const otherLog = { ...first, report: { ...report, transfers: [{ ...transfer, logIndex: 1 }] } }
+  assert.equal(dailyReview([otherLog], original.observations).checks[0].action, 'order_conflict')
+  assert.equal(dailyReview([{ ...another, orderId: 'B' }], original.observations).checks[0].action, 'match_reported_delivered')
+  const missing = dailyReview([{ ...another, report: null }], original.observations, 1)
+  assert.equal(missing.checks[0].action, 'inspect_order_history')
+  assert.deepEqual(missing.quotes, [])
+  assert.deepEqual(missing.observations, original.observations)
+})
+
 test('daily checks never fetch or include merchant fields in lookup URLs', t => {
   const fetch = t.mock.method(globalThis, 'fetch', () => { throw Error('unexpected fetch') })
   const a = { ...row, orderId: 'private-A', report: null }

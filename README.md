@@ -45,6 +45,8 @@ node examples/daily-receipts.mjs orders-02.json review-01.json > review-02.json
 
 Use `--first` only when starting with no prior history. Pass the most recent successful result into the next run, even after quiet days. Always write to a new file. The cumulative observations record claims, including disputes. A transfer is identified by chain, transaction hash and log index. Review conflicts manually. For concurrent workers, enforce uniqueness in your own order database.
 
+**Did a retry pay twice?** Give each purchase one stable order ID across attempts. If a different transfer matches the same order on a later run, `order_conflict` flags a possible second payment. Both observations stay in the history. Replaying either one keeps the warning. If the new hash has no report yet, `inspect_order_history` pauses lookup planning for that order. Check the original payment and delivery records before doing anything else. Pass one row per order in each run. Use separate IDs for independent purchases. This check assumes one expected transfer per order and cannot determine whether a refund is due.
+
 **Missing a report?** With `limit: 0` the planner prepares no lookups. Set a positive integer limit to prepare unsigned [Receipt](#try-a-usdc-receipt-check) URLs for distinct missing transactions. Only the public hash goes into the URL. Check existing records first. If a prior observation or another row references a saved report for that hash, locate and inspect it locally. The planner never calls the URLs. A fresh report costs **0.005 USDC per transaction** at the listed price, including mismatches. Verify the exact quote before approving any purchase. A payment for the lookup has its own separate transaction.
 
 ## Reconcile payments and monitor releases
