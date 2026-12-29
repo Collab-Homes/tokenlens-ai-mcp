@@ -2,9 +2,32 @@
 
 [![M8ven Score](https://m8ven.ai/badge/mcp/collab-homes-tokenlens-ai-mcp-9px9nm?v=96eda8a0fda9599a260e54b7ed0883dc)](https://m8ven.ai/mcp/collab-homes-tokenlens-ai-mcp-9px9nm?s=readme&mp=tqg6s0.iDlRkdOH5xlc0vAPu03UM6)
 
+[Reconcile Base USDC payments](#daily-usdc-payment-reconciliation-on-base) across daily batches with saved receipts. A fresh Receipt lookup costs **0.005 USDC**.
+
 Turn **public HTML into JSON** or **compare Base liquidity across four order sizes**. Each direct report costs **0.01 USDC on Base**. Preview results without a wallet. The remote MCP server also offers free coverage and 22 other paid tools.
 
 Browse [TokenLens on x402scan](https://www.x402scan.com/server/bb3d5f78-058f-4dcb-bd94-61f147d1a982) or [inspect the OpenAPI schema](https://tokenlens-ai.igor-3d2.workers.dev/openapi.json). Search for `tokenlens` and choose `POST /v1/extract` for release notes or `GET /v1/liquidity` for price impact.
+
+## Daily USDC payment reconciliation on Base
+
+**Has this transfer already been used for another order?** Run the [two-day demo](examples/daily-receipts.mjs) in Node.js 22+ from a clone. It uses a [saved public Receipt sample](examples/public-demo-orders.json) and fictional orders. No wallet, API key or network request is needed.
+
+```sh
+node examples/daily-receipts.mjs
+```
+
+On day one, order A claims a USDC transfer. On day two, order B claims the same transfer. Look for `prior_conflict` in the second result. Keep the order on hold. Reviewing order A again instead produces `seenBefore: true`. Neither result credits money or proves delivery.
+
+**Use your own order records.** Follow the [input format](examples/public-demo-orders.json). Give each order a stable local `orderId`, a public transaction hash `tx`, the expected recipient `to`, and the exact amount in raw units as a string. Add the saved Receipt object as `report` and your own delivery flag as `delivered`. Keep order files private.
+
+```sh
+node examples/daily-receipts.mjs orders-01.json --first > review-01.json
+node examples/daily-receipts.mjs orders-02.json review-01.json > review-02.json
+```
+
+Use `--first` only when starting with no prior history. Pass the most recent successful result into the next run, even after quiet days. Always write to a new file. The cumulative observations record claims, including disputes. A transfer is identified by chain, transaction hash and log index. Review conflicts manually. For concurrent workers, enforce uniqueness in your own order database.
+
+**Missing a report?** With `limit: 0` the planner prepares no lookups. Set a positive integer limit to prepare unsigned [Receipt](#try-a-usdc-receipt-check) URLs for distinct missing transactions. Only the public hash goes into the URL. Check existing records first. If a prior observation or another row references a saved report for that hash, locate and inspect it locally. The planner never calls the URLs. A fresh report costs **0.005 USDC per transaction** at the listed price, including mismatches. Verify the exact quote before approving any purchase. A payment for the lookup has its own separate transaction.
 
 ## Reconcile payments and monitor releases
 
@@ -22,7 +45,7 @@ node examples/watch-pages.mjs
 Run `node examples/receipt-review.mjs orders.json` with an array of rows. Each row takes the expected transaction hash `tx`, recipient `to`, raw amount `units` as a string, a saved Receipt JSON object as `report` and your own boolean delivery record `delivered`. For example, take the [historical sample](https://tokenlens-ai.igor-3d2.workers.dev/samples/receipt.json), set `tx` to its source transaction, `to` to `0x29a57013bbf3fdbe2ccd6d3612fd45fd7ef27984` and `units` to `"1000"`. Leave delivery unknown to see `check_delivery`.
 
 - `check_delivery` means one finalized transfer in the supplied report matches. Check the order and delivery records before taking any action.
-- `duplicate_event` flags every row claiming the same log in this batch. Store the chain, transaction and log index together across runs. Hold ambiguous or unmatched rows for review.
+- `duplicate_event` flags every row claiming the same log in this batch. Use the [daily reviewer](#daily-usdc-payment-reconciliation-on-base) to flag conflicts across runs. Hold ambiguous or unmatched rows for review.
 - `match_reported_delivered` relies on your delivery record. The script cannot authenticate a JSON file, prove who owns an invoice or verify delivery. It never credits an order.
 
 ### Investigate an interrupted x402 purchase

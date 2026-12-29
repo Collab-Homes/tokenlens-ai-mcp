@@ -2,6 +2,10 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { dailyReview } from './daily-receipts.mjs'
 import { reviewBatch } from './receipt-review.mjs'
 import { planBatch } from './watch-pages.mjs'
 import { planRefresh, refresh } from './extract-refresh.mjs'
@@ -80,4 +84,76 @@ test('Sepolia CLI accepts the two input snapshots and stops locally when identic
   const run = spawnSync(process.execPath, [cli, '--quote-sepolia', cli, cli], { timeout: 10000, encoding: 'utf8' })
   assert.equal(run.status, 0, run.stderr)
   assert.match(run.stdout, /identical_html/)
+})
+
+test('daily checks remember conflicts across quiet days without treating the same order as a new sale', () => {
+  const a = { ...row, orderId: 'private-A' }
+  const first = dailyReview([a], [])
+  const missing = dailyReview([{ ...a, report: null }], first.observations, 1)
+  assert.equal(missing.checks[0].action, 'inspect_saved_report')
+  assert.equal(missing.quotes.length, 0)
+  const gap = dailyReview([], first.observations)
+  const same = dailyReview([{ ...a, delivered: true }], gap.observations)
+  assert.equal(same.checks[0].seenBefore, true)
+  assert.equal(same.checks[0].action, 'match_reported_delivered')
+  assert.deepEqual(same.observations, first.observations)
+  const claim = dailyReview([{ ...a, orderId: 'private-B', tx: tx.toUpperCase() }], same.observations)
+  assert.equal(claim.checks[0].action, 'prior_conflict')
+  assert.equal(dailyReview([a], claim.observations).checks[0].action, 'prior_conflict')
+  const other = { ...report, transfers: [{ ...transfer, logIndex: 1 }] }
+  assert.equal(dailyReview([{ ...a, orderId: 'C', report: other }], claim.observations).checks[0].action, 'check_delivery')
+})
+
+test('daily checks never fetch or include merchant fields in lookup URLs', t => {
+  const fetch = t.mock.method(globalThis, 'fetch', () => { throw Error('unexpected fetch') })
+  const a = { ...row, orderId: 'private-A', report: null }
+  const b = { ...a, orderId: 'private-B', units: '10000', tx: tx.toUpperCase() }
+  const c = { ...a, orderId: 'private-C', tx: '0x' + '4'.repeat(64) }
+  const batch = dailyReview([a, b, c], [], 1)
+  assert.equal(batch.estimatedLookupUnits, '5000')
+  assert.equal(batch.deferredTransactions, 1)
+  assert.deepEqual(batch.quotes, [{ indexes: [0, 1], method: 'GET',
+    url: 'https://tokenlens-ai.igor-3d2.workers.dev/v1/receipt?tx=' + tx }])
+  const saved = dailyReview([{ ...a, report }, b, c], [])
+  assert.equal(saved.checks[1].action, 'inspect_saved_report')
+  assert.equal(saved.quotes.length, 0)
+  assert.equal(saved.deferredTransactions, 1)
+  assert.equal(fetch.mock.callCount(), 0)
+})
+
+test('invalid history, order IDs and limits stop the run, unsupported expectations never get quotes', () => {
+  const a = { ...row, orderId: 'A' }
+  for (const invalid of [undefined, null, [{}], [{ orderId: 'A', eventKey: '84532:' + tx + ':1' }]]) {
+    assert.throws(() => dailyReview([a], invalid))
+  }
+  assert.throws(() => dailyReview([a, a], []))
+  assert.throws(() => dailyReview([row], []))
+  assert.throws(() => dailyReview([a], [], -1))
+  assert.equal(dailyReview([{ ...a, units: '1'.repeat(79), report: null }], [], 1).quotes.length, 0)
+  assert.equal(check({ report: { ...report, transfers: [] } }), 'invalid_report')
+})
+
+test('offline daily CLI accepts saved results, refuses missing history and keeps both inputs intact', t => {
+  const folder = mkdtempSync(join(tmpdir(), 'tokenlens-review-'))
+  t.after(() => rmSync(folder, { recursive: true, force: true }))
+  const cli = fileURLToPath(new URL('./daily-receipts.mjs', import.meta.url))
+  const run = (...args) => spawnSync(process.execPath, [cli, ...args], { encoding: 'utf8', timeout: 10000 })
+  const demo = JSON.parse(run().stdout)
+  assert.equal(demo.yesterday.checks[0].action, 'match_reported_delivered')
+  assert.equal(demo.today.checks[0].action, 'prior_conflict')
+  assert.equal(demo.today.quotes.length, 0)
+  const orders = join(folder, 'orders.json')
+  const previous = join(folder, 'previous.json')
+  const save = id => writeFileSync(orders, JSON.stringify({ orders: [{ ...row, orderId: id }] }))
+  save('A')
+  assert.notEqual(run(orders).status, 0)
+  const one = run(orders, '--first')
+  assert.equal(one.status, 0, one.stderr)
+  writeFileSync(previous, one.stdout)
+  save('B')
+  const two = run(orders, previous)
+  assert.equal(two.status, 0, two.stderr)
+  assert.equal(JSON.parse(two.stdout).checks[0].action, 'prior_conflict')
+  assert.equal(readFileSync(previous, 'utf8'), one.stdout)
+  assert.equal(JSON.parse(readFileSync(orders, 'utf8')).orders[0].orderId, 'B')
 })

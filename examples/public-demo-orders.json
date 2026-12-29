@@ -1,0 +1,41 @@
+{
+  "limit": 0,
+  "orders": [
+    {
+      "orderId": "demo-A",
+      "tx": "0xcf506036bae004f39d28208ca02e659fa6e63176e8df8a43e28676df598427c7",
+      "to": "0x29a57013bbf3fdbe2ccd6d3612fd45fd7ef27984",
+      "units": "1000",
+      "report": {
+        "product": "AgentTools · USDC Transfer Receipt",
+        "source": {
+          "chainId": 8453,
+          "asset": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+          "tx": "0xcf506036bae004f39d28208ca02e659fa6e63176e8df8a43e28676df598427c7",
+          "block": 72316015,
+          "blockHash": "0x948b37f09bbbf9b1cd5e7adc3c0d2e04751a965ed76fddcc3243fd71f7d67760",
+          "finalizedThrough": 72316015,
+          "blockTime": "2026-12-19T04:12:58.000Z",
+          "asOf": "2026-12-19T04:34:28.475Z",
+          "explorer": "https://basescan.org/tx/0xcf506036bae004f39d28208ca02e659fa6e63176e8df8a43e28676df598427c7"
+        },
+        "status": "finalized",
+        "transfers": [
+          {
+            "logIndex": 15,
+            "from": "0xbc98013c8535dc3ca3b325a0473a2fc425056c85",
+            "to": "0x29a57013bbf3fdbe2ccd6d3612fd45fd7ef27984",
+            "units": "1000",
+            "usdc": "0.001000"
+          }
+        ],
+        "comparison": null,
+        "limitations": [
+          "Positive native USDC transfers between distinct nonzero addresses only. Match means a single event equals the requested recipient and units. A mismatch is a paid result.",
+          "Does not prove invoice ownership, uniqueness, net proceeds or x402 settlement. Store chain ID, tx and log index to prevent double credit."
+        ]
+      },
+      "delivered": true
+    }
+  ]
+}

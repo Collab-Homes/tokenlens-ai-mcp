@@ -5,7 +5,7 @@ import { pathToFileURL } from 'node:url'
 const asset = '0x833589fcd6edb6e08f4c7c32d4f71b54bda02913'
 const address = s => typeof s === 'string' && /^0x[a-f0-9]{40}$/i.test(s) && !/^0x0{40}$/i.test(s)
 const integer = n => Number.isSafeInteger(n) && n >= 0
-const amount = n => typeof n === 'string' && /^[1-9][0-9]*$/.test(n)
+const amount = n => typeof n === 'string' && /^[1-9][0-9]{0,77}$/.test(n)
 
 function inspect({ tx, to, units, report, delivered, network, asset: expectedAsset }) {
   if ((network !== undefined && network !== 'eip155:8453') ||
@@ -20,7 +20,7 @@ function inspect({ tx, to, units, report, delivered, network, asset: expectedAss
   if (status !== 'finalized' || s?.chainId !== 8453 || typeof s.asset !== 'string' ||
       s.asset.toLowerCase() !== asset || typeof s.tx !== 'string' || s.tx.toLowerCase() !== tx.toLowerCase() ||
       !integer(s.block) || !integer(s.finalizedThrough) || s.block > s.finalizedThrough ||
-      !Array.isArray(transfers)) return { action: 'invalid_report' }
+      !Array.isArray(transfers) || !transfers.length || transfers.length > 100) return { action: 'invalid_report' }
 
   const seen = new Set()
   const matches = []
