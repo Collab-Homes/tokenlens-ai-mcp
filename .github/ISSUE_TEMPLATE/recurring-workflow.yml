@@ -1,0 +1,68 @@
+name: Recurring x402 integration
+description: Tell us which task you repeat and where you stopped using a public or synthetic example.
+title: "[Workflow] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This is a public issue. No wallet, payment or personal contact details are needed.
+        Use fictional examples only. Never paste secrets, signatures, headers, order IDs, wallet addresses, transaction hashes, customer data or raw logs.
+        If payment is uncertain, check the original settlement before trying again.
+  - type: dropdown
+    id: job
+    attributes:
+      label: What would your agent check?
+      options:
+        - Reconcile Base USDC payments and missing deliveries
+        - Detect new links or headings on a public page
+        - Monitor price impact between Base blocks
+        - Another recurring task
+    validations:
+      required: true
+  - type: dropdown
+    id: frequency
+    attributes:
+      label: When would you run it?
+      options:
+        - After each order or event
+        - Several times a day
+        - Daily
+        - Weekly
+        - One time or exploring
+    validations:
+      required: true
+  - type: dropdown
+    id: stage
+    attributes:
+      label: How far did you get?
+      options:
+        - Reading the guide
+        - Running a local example
+        - Preparing my own input
+        - Getting coverage or an unsigned quote
+        - Connecting a wallet or reviewing terms
+        - Checking payment or delivery
+        - Using a result in another run
+    validations:
+      required: true
+  - type: dropdown
+    id: barrier
+    attributes:
+      label: What limits your next run?
+      options:
+        - Unclear output or missing data
+        - Input format or coverage
+        - Pricing or budget
+        - Wallet or network support
+        - Delivery or retry uncertainty
+        - Already have a working alternative
+        - Nothing so far
+        - Something else
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: What should happen next?
+      description: Optional. Describe only a fictional input and the decision it should enable.
+      placeholder: "For example, two orders claim the same payment on different days. Flag the second for review."

@@ -8,6 +8,24 @@ Turn **public HTML into JSON** or **compare Base liquidity across four order siz
 
 Browse [TokenLens on x402scan](https://www.x402scan.com/server/bb3d5f78-058f-4dcb-bd94-61f147d1a982) or [inspect the OpenAPI schema](https://tokenlens-ai.igor-3d2.workers.dev/openapi.json). Search for `tokenlens` and choose `POST /v1/extract` for release notes or `GET /v1/liquidity` for price impact.
 
+## Did a payment go through without a report?
+
+Before signing again, check the original transaction and your delivery record. Try [three cases offline](examples/payment-walkthrough.mjs) using a public historical Base transfer and fictional orders. No wallet, network access or purchase is needed. From a clone with Node.js 22+ run
+
+```sh
+node examples/payment-walkthrough.mjs
+```
+
+| Situation | Local result | Next decision |
+|---|---|---|
+| The transfer matches and the report is missing | `check_delivery` | Look up the original order and check delivery before retrying |
+| The same order is later marked delivered | `match_reported_delivered` with `sameOrderSeenBefore: true` | Keep the existing record |
+| A second order claims the transfer | `prior_conflict` | Hold the new claim for review |
+
+**Try this in your workflow.** [Compare your own saved reports locally](#daily-usdc-payment-reconciliation-on-base). Keep them private. If a report is missing, first check your own records or BaseScan. A [fresh structured lookup](#try-a-usdc-receipt-check) costs **0.005 USDC per transaction** on Base, even on a mismatch. A matching event alone cannot establish who owns the order or whether delivery happened.
+
+**Building an agent that repeats a task?** [Tell us what you need and where you stopped](https://github.com/Collab-Homes/tokenlens-ai-mcp/issues/new?template=recurring-workflow.yml). Choose the task, frequency, last step and obstacle. This public GitHub form needs no payment or transaction data. Use fictional examples only. Never post signatures, payment headers, order IDs, wallet information or customer data.
+
 ## Daily USDC payment reconciliation on Base
 
 **Has this transfer already been used for another order?** Run the [two-day demo](examples/daily-receipts.mjs) in Node.js 22+ from a clone. It uses a [saved public Receipt sample](examples/public-demo-orders.json) and fictional orders. No wallet, API key or network request is needed.
@@ -50,7 +68,7 @@ Run `node examples/receipt-review.mjs orders.json` with an array of rows. Each r
 
 ### Investigate an interrupted x402 purchase
 
-The [direct examples](examples/direct.mjs) attach `error.evidence` to an unclear outcome after signing. It contains the expected network, asset, recipient and units. HTTP status and the server-reported transaction hash are included when available. Keep these fields alongside your local order ID. Never log signed payment headers.
+The [direct examples](examples/direct.mjs) attach `error.evidence` to an unclear outcome after signing. It contains the expected network, asset, recipient and units. If an HTTP response arrives, the example keeps its status. Even on HTTP 502, it keeps the reported transaction hash when the settlement header indicates success on the expected network and contains a correctly formatted hash. Verify that claim independently. Keep these fields alongside your local order ID. Never log signed payment headers.
 
 If the report body fails to parse, check the original transaction independently before any retry. For Base mainnet, compare a saved Receipt report with the original purchase using `reviewBatch([{ ...error.evidence, report, delivered: false }])`. Use the transaction of the interrupted purchase, not the fee for a later lookup. If the hash is missing, consult the wallet or facilitator. Do not sign again while settlement is uncertain. The examples never retry a signed request automatically.
 
@@ -208,6 +226,8 @@ The function defaults to Base Sepolia. Passing `{ sepolia: false }` enables real
 
 ## Liquidity alerts
 
+[What would trigger a second liquidity check?](https://github.com/Collab-Homes/tokenlens-ai-mcp/issues/new?template=recurring-workflow.yml) Share only a fictional scenario in this public form.
+
 **When should an agent flag a change in WETH liquidity?** Compare two saved Liquidity & Price Impact, Token Verdict AI or Full Token Report responses for the same Base token. The [interactive demo](https://tokenlens-ai.igor-3d2.workers.dev/demo) replays historical WETH data and lets you check current coverage without a wallet.
 
 Clone this repository and run either example from the root. Python 3.10+ and Node.js 22+ work without extra packages. Both commands run offline.
@@ -308,6 +328,8 @@ The output reports the later value minus the earlier one in basis points. A posi
 
 ## Compare page changes
 
+[Which page change would make your agent act?](https://github.com/Collab-Homes/tokenlens-ai-mcp/issues/new?template=recurring-workflow.yml) Use a fictional example in this public form. No payment needed.
+
 **Track release notes from public HTML your agent already collects.** Skip identical HTML locally. When the page changes, extract its title, headings, links and text for **0.01 USDC** on Base. Compare the result with the last successful report. A change in raw HTML can be cosmetic.
 
 [View a free result](https://tokenlens-ai.igor-3d2.workers.dev/samples/extract.json) · [Use the Node.js example](examples/extract-refresh.mjs) · [Agent instructions](skills/tokenlens-page-changes/SKILL.md)
@@ -388,6 +410,8 @@ node examples/agenttools.mjs summary
 Always check a fresh quote for your actual input before authorizing payment.
 
 ## Try a USDC receipt check
+
+[Rehearse a missing delivery offline](#did-a-payment-go-through-without-a-report) before looking up a new transaction.
 
 **Did the right address receive the exact amount?** [Inspect a finalized Base transfer](https://tokenlens-ai.igor-3d2.workers.dev/samples/receipt.json) and compare the recipient and raw units in the same log. The sample is public. A live comparison costs **0.005 USDC** even when the amount does not match.
 

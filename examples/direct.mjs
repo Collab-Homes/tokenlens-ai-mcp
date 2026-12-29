@@ -60,10 +60,11 @@ export async function requestOnce(plan, input, client, approve, validate) {
   try {
     const paid = await send(signed)
     evidence.httpStatus = paid.status
-    assert.equal(paid.status, 200)
     const receipt = client.getPaymentSettleResponse(name => paid.headers.get(name))
     assert(receipt.success === true && receipt.network === plan.network && typeof receipt.transaction === 'string' && /^0x[a-f0-9]{64}$/i.test(receipt.transaction))
     evidence.tx = receipt.transaction
+    // A failed HTTP delivery can still carry a reported settlement. Keep the hash for review.
+    assert.equal(paid.status, 200)
     const report = await paid.json()
     validate(report)
     return { action: 'delivered', receipt, report }

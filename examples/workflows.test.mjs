@@ -185,3 +185,40 @@ test('export exactly one planned Extract input without local IDs, stale HTML or 
   assert.notEqual(limited.status, 0)
   assert.equal(limited.stdout, '')
 })
+
+test('the no-wallet reconciliation walkthrough distinguishes delivery, repeat review and reuse', async t => {
+  const requests = t.mock.method(globalThis, 'fetch', () => { throw Error('unexpected request') })
+  const { rehearse } = await import('./payment-walkthrough.mjs')
+  const review = await rehearse()
+  assert.deepEqual(review.map(x => x.action), ['check_delivery', 'match_reported_delivered', 'prior_conflict'])
+  assert.deepEqual(review.map(x => x.sameOrderSeenBefore), [false, true, false])
+  assert(review.every(x => x.plannedLookups === 0))
+  assert.equal(requests.mock.callCount(), 0)
+})
+
+test('an HTTP error cannot become delivery even when the server reports settlement', async t => {
+  const html = '<h1>Public</h1>'
+  const { asset, network, payTo, units, url } = planRefresh('', html)
+  const required = { x402Version: 2, resource: { url }, accepts: [
+    { scheme: 'exact', network, asset, payTo, amount: units, extra: { name: 'USD Coin', version: '2' }, maxTimeoutSeconds: 300 }
+  ] }
+  let settlement
+  const client = {
+    createPaymentPayload: async () => ({}),
+    encodePaymentSignatureHeader: () => ({ 'payment-signature': 'simulation' }),
+    getPaymentSettleResponse: header => JSON.parse(header('payment-response'))
+  }
+  const calls = t.mock.method(globalThis, 'fetch', (_, init) => init.headers['payment-signature']
+    ? new Response('not delivered', { status: 502, headers: { 'payment-response': JSON.stringify(settlement) } })
+    : Response.json(required, { status: 402, headers: { 'payment-required': Buffer.from(JSON.stringify(required)).toString('base64') } }))
+  const receipt = { network, success: true, transaction: tx }
+  for (settlement of [receipt, { ...receipt, network: 'eip155:84532' }, { ...receipt, success: false }, null]) {
+    await assert.rejects(refresh('', html, { client, approve: () => true }), e => {
+      assert.match(e.message, /Outcome unclear/)
+      assert.equal(e.evidence.httpStatus, 502)
+      assert.equal(e.evidence.tx, settlement === receipt ? tx : undefined)
+      return true
+    })
+  }
+  assert.equal(calls.mock.callCount(), 8)
+})
