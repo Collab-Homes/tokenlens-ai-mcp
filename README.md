@@ -6,6 +6,47 @@ Turn **public HTML into JSON** or **compare Base liquidity across four order siz
 
 Browse [TokenLens on x402scan](https://www.x402scan.com/server/bb3d5f78-058f-4dcb-bd94-61f147d1a982) or [inspect the OpenAPI schema](https://tokenlens-ai.igor-3d2.workers.dev/openapi.json). Search for `tokenlens` and choose `POST /v1/extract` for release notes or `GET /v1/liquidity` for price impact.
 
+## Reconcile payments and monitor releases
+
+Run these examples from a clone with Node.js 22+. Both use synthetic data by default and work offline without a wallet.
+
+```sh
+node examples/receipt-review.mjs
+node examples/watch-pages.mjs
+```
+
+### Check a batch of Base payments
+
+**Did the buyer pay but miss the report?** Use [Receipt](#try-a-usdc-receipt-check) to inspect a public USDC transfer. The [local reviewer](examples/receipt-review.mjs) compares saved reports with your order records. A new live lookup costs **0.005 USDC**, including mismatches. You can also inspect a transfer directly on BaseScan.
+
+Run `node examples/receipt-review.mjs orders.json` with an array of rows. Each row takes the expected transaction hash `tx`, recipient `to`, raw amount `units` as a string, a saved Receipt JSON object as `report` and your own boolean delivery record `delivered`. For example, take the [historical sample](https://tokenlens-ai.igor-3d2.workers.dev/samples/receipt.json), set `tx` to its source transaction, `to` to `0x29a57013bbf3fdbe2ccd6d3612fd45fd7ef27984` and `units` to `"1000"`. Leave delivery unknown to see `check_delivery`.
+
+- `check_delivery` means one finalized transfer in the supplied report matches. Check the order and delivery records before taking any action.
+- `duplicate_event` flags every row claiming the same log in this batch. Store the chain, transaction and log index together across runs. Hold ambiguous or unmatched rows for review.
+- `match_reported_delivered` relies on your delivery record. The script cannot authenticate a JSON file, prove who owns an invoice or verify delivery. It never credits an order.
+
+### Investigate an interrupted x402 purchase
+
+The [direct examples](examples/direct.mjs) attach `error.evidence` to an unclear outcome after signing. It contains the expected network, asset, recipient and units. HTTP status and the server-reported transaction hash are included when available. Keep these fields alongside your local order ID. Never log signed payment headers.
+
+If the report body fails to parse, check the original transaction independently before any retry. For Base mainnet, compare a saved Receipt report with the original purchase using `reviewBatch([{ ...error.evidence, report, delivered: false }])`. Use the transaction of the interrupted purchase, not the fee for a later lookup. If the hash is missing, consult the wallet or facilitator. Do not sign again while settlement is uncertain. The examples never retry a signed request automatically.
+
+### Monitor multiple release pages
+
+Run `node examples/watch-pages.mjs pages.json` with public HTML you already collected. The [planner](examples/watch-pages.mjs) skips unchanged snapshots, groups exact copies, then applies your report limit in input order. The demo plans one **0.01 USDC** report for two mirrors, skips one unchanged page and defers one. Set `limit` to zero for no planned reports.
+
+```json
+{
+  "limit": 1,
+  "pages": [
+    { "id": "docs", "previous": "<h1>v1</h1>", "current": "<h1>v2</h1>" },
+    { "id": "mirror", "previous": "", "current": "<h1>v2</h1>" }
+  ]
+}
+```
+
+Output includes the public HTML in each proposed POST body. Review it locally. The estimate uses raw USDC units and excludes fees. [Request a fresh quote](#compare-page-changes) for each selected document before deciding whether to buy. Compare the result with each page's own prior report. Keep the previous snapshot for deferred or interrupted jobs.
+
 ## Try the tools without a wallet
 
 - [Postman collection](examples/TokenLens.postman_collection.json) · In Postman, choose **Import** and paste the [raw JSON URL](https://raw.githubusercontent.com/Collab-Homes/tokenlens-ai-mcp/main/examples/TokenLens.postman_collection.json) to inspect two saved reports, check WETH coverage and request unsigned Base Sepolia quotes. HTTP 402 is the expected price response.
@@ -532,7 +573,7 @@ For either report, expect HTTP 402 with a `PAYMENT-REQUIRED` header. Check the e
 
 1. Before payment, verify the exact resource, USDC contract, network, recipient and amount against an independently approved policy. Require explicit approval and cap the cost to one request.
 2. An x402 client can send the signed authorization in `_meta["x402/payment"]` on the same tool call or in the HTTP `PAYMENT-SIGNATURE` header. Coinbase CDP facilitates settlement.
-3. Check the report and the receipt in `_meta["x402/payment-response"]` or `PAYMENT-RESPONSE`. If delivery is interrupted, retry the identical request with the original authorization within 24 hours. On an uncertain result or HTTP 409, check settlement before signing again.
+3. Check the report and the receipt in `_meta["x402/payment-response"]` or `PAYMENT-RESPONSE`. On an uncertain result or HTTP 409, [check settlement](#investigate-an-interrupted-x402-purchase) and confirm delivery status first. For a confirmed paid order with missing delivery, the service supports recovery with the identical request and original authorization within 24 hours. Never sign a second payment for recovery.
 
 ## What the report measures
 

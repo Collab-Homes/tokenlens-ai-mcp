@@ -41,7 +41,7 @@ if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) 
   const plan = planRefresh(first ? '' : files[0], files.at(-1), { sepolia: quote })
   const { body, ...summary } = plan
   if (!bodyOnly) {
-    console.log(quote ? await refresh(a, b, { sepolia: true }) : summary)
+    console.log(quote ? await refresh(files[0], files[1], { sepolia: true }) : summary)
   } else if (plan.action === 'skip') {
     console.error(plan.reason)
     process.exitCode = 2

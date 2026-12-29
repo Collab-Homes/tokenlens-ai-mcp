@@ -55,15 +55,21 @@ export async function requestOnce(plan, input, client, approve, validate) {
   }
   const payload = await client.createPaymentPayload(required)
   const signed = client.encodePaymentSignatureHeader(payload)
+  // Retain only reconciliation fields. Never include authorization headers or input.
+  const evidence = { network: terms.network, asset: terms.asset, to: terms.payTo, units: terms.units }
   try {
     const paid = await send(signed)
+    evidence.httpStatus = paid.status
     assert.equal(paid.status, 200)
     const receipt = client.getPaymentSettleResponse(name => paid.headers.get(name))
-    assert(receipt.success === true && receipt.network === plan.network && /^0x[a-f0-9]{64}$/i.test(receipt.transaction))
+    assert(receipt.success === true && receipt.network === plan.network && typeof receipt.transaction === 'string' && /^0x[a-f0-9]{64}$/i.test(receipt.transaction))
+    evidence.tx = receipt.transaction
     const report = await paid.json()
     validate(report)
     return { action: 'delivered', receipt, report }
   } catch {
-    throw Error('Outcome unclear. Stop and reconcile the original payment before any retry.')
+    const error = Error('Outcome unclear. Stop and reconcile the original payment before any retry.')
+    error.evidence = evidence
+    throw error
   }
 }
